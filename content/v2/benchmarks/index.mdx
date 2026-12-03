@@ -14,7 +14,7 @@ BrainAPI ships standalone benchmark harnesses under `benchmarks/` in the [braina
 | [RecSys](/v2/benchmarks/recsys) | `./recsys.sh` | `benchmarks.recsys` |
 | [Search](/v2/benchmarks/search) | `./search.sh` | `benchmarks.search` |
 
-Published scores live in [`REPORTS.json`](/v2/benchmarks/reports-ledger).
+Successful scored reports upsert suite entries in `REPORTS.json`.
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ Do not transfer a metric between families: LoCoMo judge accuracy is not Search q
 | Track | `BENCH_PROFILE` | Intent |
 | --- | --- | --- |
 | **Product** | `product` (default) | Sub-second `/retrieve/context` path — greedy, no online LLM loops in the product path |
-| **SOTA** | `sota` | Maximize judge accuracy (e.g. HyperMem-class LoCoMo). Self-consistency / gap-fill live in the **harness**, not the product latency path |
+| **SOTA** | `sota` | Maximize judge accuracy. Self-consistency / gap-fill live in the **harness**, not the product latency path |
 
 ## Next
 
@@ -70,4 +70,3 @@ Do not transfer a metric between families: LoCoMo judge accuracy is not Search q
 - [BEAM](/v2/benchmarks/beam)
 - [RecSys](/v2/benchmarks/recsys)
 - [Search](/v2/benchmarks/search)
-- [Results ledger](/v2/benchmarks/reports-ledger)
