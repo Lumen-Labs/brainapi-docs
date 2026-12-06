@@ -42,6 +42,8 @@ export function buildRootLlmsTxt(): string {
 
 ## Agent interfaces
 
+- [Shared-brain catalog](${markdownDocsUrl("/v2/shared-brains")}): Find public listings without credentials; querying a listing is separate and can use credits.
+
 - [Product MCP](${markdownDocsUrl("/v2/agentic/MCP")}): Authenticated tools for working with BrainAPI knowledge graphs
 - [Docs MCP](${DOCS_BASE}/mcp): Unauthenticated Streamable HTTP MCP for searching and reading documentation
 - [Docs MCP discovery](${DOCS_BASE}/.well-known/mcp.json): Machine-readable Docs MCP endpoint metadata
