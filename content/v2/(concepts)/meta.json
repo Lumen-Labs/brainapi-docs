@@ -12,6 +12,7 @@
     "[Verified and rejected facts](/v2/concepts/verification)",
     "[Source revisions and dedupe](/v2/concepts/sources)",
     "[Tasks, cancel, and rollback](/v2/concepts/tasks)",
+    "[Find and query a shared brain](/v2/shared-brains)",
     "[MCP and OAuth](/v2/concepts/mcp)",
     "[SDKs, PATs, and billing](/v2/concepts/sdks-and-billing)"
   ]
