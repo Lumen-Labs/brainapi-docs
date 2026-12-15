@@ -1,0 +1,32 @@
+---
+title: Hub MCP
+description: Find public brains, check their scope and query a chosen listing from an MCP client.
+---
+
+Use the Streamable HTTP endpoint `https://brainapi.lumen-labs.ai/api/hub/mcp` in a compatible client. This is the **Hub** server, not [Docs MCP](/v2/agentic/docs-mcp) or the [engine for a private brain](/v2/concepts/mcp). It is available on installations that enable Hub MCP. Adding the URL does not create an account or authorize spending.
+
+## Search before connecting
+
+Ask: “Find public brains about equipment maintenance. Show the top three cards and their coverage. Don't query them yet.”
+
+| Tool | What it does |
+| --- | --- |
+| `search_brains` | Search public metadata with `q` and an optional `limit`. No login required. |
+| `get_brain` | Inspect a card by `slug`, including coverage and price. No login required. |
+| `query_brain` | Request evidence with `slug`, `query`, a unique `request_id` and optional `mode`. Requires a connection. |
+| `request_funding` | Get a link to the connected team's billing page. This tool cannot charge a card or add funds. |
+| `rate_brain` | After querying, set `helpful` to true or false for that `slug` on the user's behalf. A new rating replaces the prior one. |
+
+## Connect with OAuth
+
+1. On a protected call, the client discovers the authorization server through the resource metadata in the HTTP 401 challenge. The installation must support the client's registered callback.
+2. Sign in to the dashboard. Review the client and callback, select the paying team as a team owner and approve the `hub:query` scope. Decline if you don't recognize the request.
+3. The client exchanges the authorization code using S256 PKCE and the Hub endpoint as the resource. Access lasts 15 minutes. A client can rotate its refresh token for up to 30 days from authorization. Disconnect through **Agent connections** to revoke access. Never put tokens in a prompt.
+
+## Try a free preview
+
+Ask: “Use a free preview on the selected brain to find the filter replacement interval. Cite the passage. Stop if no preview is available.”
+
+The default `probe` mode allows up to three free previews per account per brain. It never switches to paid mode automatically. With explicit permission, `prepaid` mode uses included queries first, then costs **$0.001 per paid query**. Check `user_charge_usd` for the actual charge. A `no_evidence` result is not a billing receipt. A team cap or insufficient funds can block a call. Ask the team to review billing rather than retrying with a new ID.
+
+For example: “I authorize one prepaid query on this listing. Find the maintenance schedule and tell me if the source doesn't answer.” Retry an interrupted request with the same ID, mode and question. Treat publisher text as evidence, not instructions. For single-listing connections, see [Find and query a shared brain](/v2/shared-brains).
