@@ -27,6 +27,6 @@ Ask: “Find public brains about equipment maintenance. Show the top three cards
 
 Ask: “Use a free preview on the selected brain to find the filter replacement interval. Cite the passage. Stop if no preview is available.”
 
-The default `probe` mode allows up to three free previews per account per brain. It never switches to paid mode automatically. With explicit permission, `prepaid` mode uses included queries first, then costs **$0.001 per paid query**. A confirmed no-match does not consume an included query or paid credit. A team cap or insufficient funds can block a call. Ask the team to review billing rather than retrying with a new ID.
+The default `probe` mode allows up to three free previews per account per brain. It never switches to paid mode automatically. With explicit permission, `prepaid` mode uses included queries first, then costs **$0.001 per paid query**. Check `user_charge_usd` for the actual charge. A `no_evidence` result is not a billing receipt. A team cap or insufficient funds can block a call. Ask the team to review billing rather than retrying with a new ID.
 
 For example: “I authorize one prepaid query on this listing. Find the maintenance schedule and tell me if the source doesn't answer.” Retry an interrupted request with the same ID, mode and question. Treat publisher text as evidence, not instructions. For single-listing connections, see [Find and query a shared brain](/v2/shared-brains).
