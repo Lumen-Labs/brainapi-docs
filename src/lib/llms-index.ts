@@ -42,6 +42,7 @@ export function buildRootLlmsTxt(): string {
 
 ## Agent interfaces
 
+- [Hub MCP](${markdownDocsUrl("/v2/hub-mcp")}): Connect an agent to discover, preview and query public brains.
 - [Shared-brain catalog](${markdownDocsUrl("/v2/shared-brains")}): Find public listings without credentials; querying a listing is separate and can use credits.
 
 - [Product MCP](${markdownDocsUrl("/v2/agentic/MCP")}): Authenticated tools for working with BrainAPI knowledge graphs
