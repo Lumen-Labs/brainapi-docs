@@ -232,6 +232,10 @@ for (const label of [
   "BrainAPI OpenAPI 3.1 specification",
   "BrainAPI authentication documentation",
   "BrainAPI CLI",
+  "Hub MCP",
+  "Public brain directory",
+  "Public registry",
+  "Directory skill",
   "Product MCP",
   "Docs MCP",
 ]) {
@@ -246,6 +250,16 @@ if (mcpDiscovery.url !== "https://brainapi.lumen-labs.ai/docs/mcp" || mcpDiscove
 }
 if (mcpDiscovery.authentication?.required !== false || mcpDiscovery.capabilities?.tools !== true) {
   errors.push("Docs MCP discovery must declare unauthenticated tool capability");
+}
+const hubMcpUrl = "https://brainapi.lumen-labs.ai/api/hub/mcp";
+for (const [name, url] of [["brainapi-docs", mcpDiscovery.url], ["brainapi-hub", hubMcpUrl]]) {
+  const server = mcpDiscovery.servers?.find((entry) => entry.name === name);
+  if (server?.url !== url || server?.transport !== "streamable-http") {
+    errors.push(`MCP discovery must list ${name} at ${url} over Streamable HTTP`);
+  }
+}
+if (!sources.get("/v2/shared-brains")?.includes(hubMcpUrl)) {
+  errors.push("The shared-brain guide must point to the public Hub MCP server");
 }
 
 const staleSnippets = [
