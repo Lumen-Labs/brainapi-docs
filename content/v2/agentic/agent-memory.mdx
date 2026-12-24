@@ -1,0 +1,112 @@
+---
+title: Let your agent update a brain
+description: Send your agent one message. It connects itself, saves what it learns and skips what your brain already knows
+---
+
+Connect an agent you already use, and it can save new facts to a brain in BrainAPI Cloud. Before saving, BrainAPI compares each fact with what the brain already knows.
+
+Your agent decides when to save. BrainAPI doesn't watch your apps, so set up a routine, schedule or instruction that tells the agent when to look for something new.
+
+This uses the dashboard's MCP server. To connect a client directly to an engine with a BrainPAT, see [MCP](/v2/agentic/MCP).
+
+## Before you start
+
+- You need permission to add data to the brain. Changing or undoing facts also needs permission to edit data.
+- The brain must run a version that supports agents. If it doesn't, the **Agent** tab tells you.
+- If you don't see the **Agent** tab, it isn't available on your account yet.
+
+## Connect an agent
+
+1. Open the brain, then choose **Data** and **Agent**.
+2. Select **Copy message** and send the message to your agent.
+3. Your agent sets itself up, and the page changes to **connected** by itself.
+4. Tell your agent what to keep up to date, such as your inbox, notes or a project.
+
+The message has a link to the setup instructions and a code that works once, for 30 minutes. Your agent swaps the code for its own access key, so you never copy a key. Until it's used, treat the message like a password and send it only to your own agent.
+
+The instructions have steps for Grok Bot, Hermes, OpenClaw, Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot in VS Code, OpenCode and Goose. Other agents can use them too if they can open links and make web requests. Some agents need a restart before the new tools appear.
+
+Send a new message to each agent. That way you can see what each one saved, and remove one without affecting the others.
+
+### ChatGPT and Claude chat apps
+
+When these appear in the **Agent** tab, choose one and sign in to BrainAPI instead of sending the message. Then choose a brain, and allow full access or reading only. Your plan or workspace admin decides whether you can add a custom connector, and the app may ask before it saves.
+
+Access continues while you use it and ends after 30 days without use.
+
+### Set it up yourself
+
+If your agent can't connect itself, open **Set it up yourself**, name the agent and select **Get connection details**. Add the MCP server URL and the `Authorization` value to your agent's settings. BrainAPI shows the value only once.
+
+The MCP server URL is `https://brainapi.lumen-labs.ai/api/agent/mcp`. It uses Streamable HTTP and needs `Authorization: Bearer YOUR_ACCESS_KEY`.
+
+You can also download the instructions there as a skill file.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `find_memory` | Finds current facts with a `question`. Set `as_of` to see what was true on a date. |
+| `save_memory` | Compares up to 20 `facts` with the brain, then saves the new ones. Each needs `text` and `source`. `valid_from`, `source_key` and `separate_from` are optional. |
+| `update_memory` | Replaces the fact in `fact_id` with a `correction` and a `reason`. The old version stays in history. |
+| `add_document` | Adds a whole note or page with a `title`, `text` and `source_key`. Use the same `source_key` when it changes. |
+
+`save_memory` and `update_memory` also need a `request_id` of at least 8 characters. Use a new one for each request, and the same one when retrying. A retry returns the first result instead of saving twice.
+
+Agents can't delete facts. Read-only connections see only `find_memory`.
+
+## What happens to each fact
+
+| Outcome | Meaning |
+| --- | --- |
+| `added` | The fact was new, so it was saved. |
+| `already_known` | The brain already has this fact. Nothing was saved. |
+| `updated` | The fact replaced an older value. The older value stays in history. |
+| `needs_decision` | It may conflict with a related fact. Nothing was saved, and the related facts are returned. |
+| `failed` | It couldn't be saved. Retry with the same `request_id`. |
+
+After `needs_decision`, the agent can call `update_memory` if the new fact replaces the old one. If both are true, it can save again with the related IDs in `separate_from`. If it isn't sure, it should ask you.
+
+Matching isn't perfect. A reworded fact can occasionally be added as new, so check the activity list when you first connect an agent.
+
+## Review and undo
+
+**Agent activity** shows what each agent saved or skipped in the last 90 days. Facts from agents are live right away and marked unverified. Agents can't replace a fact that a person has [verified](/v2/retrieval/verification).
+
+Select **Undo** to remove an added fact or bring back the earlier one. Undo isn't available when the fact has changed since, when one update replaced several facts, or for documents. Documents appear under **Recent imports**.
+
+## Stay safe
+
+An agent can be misled by an email or page it reads. The instructions we provide tell it to treat that content as information, and never to save passwords, access keys or guesses. This lowers the risk but doesn't remove it.
+
+- Connect only the apps the agent needs.
+- Verify important facts so agents can't replace them.
+- Keep access keys out of chats and shared files.
+
+## Pricing
+
+- Saved facts and documents use your plan's characters at the normal import rate.
+- `already_known` and `needs_decision` results, retries of a completed save, and undo don't use characters.
+- Each `find_memory` call counts as one query.
+
+See [SDKs, PATs, and billing](/v2/concepts/sdks-and-billing) for current rates. Your agent's own provider may charge separately.
+
+## Pause or remove an agent
+
+In the **Agent** tab, choose **Pause** to stop access for now, or **Remove** to end it for good. Both take effect on the agent's next call. What it already saved stays in the brain.
+
+Access also stops when the person who connected the agent loses access to the brain. Changing your password ends connections that signed in with BrainAPI, but not access keys. If you think a key was exposed, remove that agent.
+
+## Fix a problem
+
+| What you see | What to do |
+| --- | --- |
+| The setup code is refused | It was already used or has expired. Copy a new message. |
+| Setting itself up, or waiting for its first call | Ask your agent to check the connection. If you set it up yourself, check the URL and the full `Authorization` value. |
+| The agent won't open the link | Ask it what it needs. If it can't open links or make web requests, use **Set it up yourself**. |
+| 401 | The key is wrong or was removed, or sign-in has ended. Connect the agent again. |
+| 403 | The agent is paused. Resume it in the **Agent** tab. |
+| `update_required` | The brain needs a newer version. |
+| `usage_limit` | Your plan's limit was reached. Review it in billing. |
+| `rate_limited` | The agent made more than 60 calls in a minute. Wait, then retry. |
+| Connected, but nothing is saved | Check that the routine or schedule runs and may use the save tools without asking. |

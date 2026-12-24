@@ -3,7 +3,15 @@ title: MCP and OAuth
 description: How assistants use BrainAPI tools, and how hosted sign-in grants a brain-scoped access key
 ---
 
-The **product MCP server** is a separate process (commonly port **8001**, path `/mcp`) that exposes BrainAPI as tools an assistant can call: search, traverse the graph, list brains, verify facts, inspect conflicts, and read source versions. **OAuth** (2.21.1) is an optional sign-in so a hosted assistant can connect without you pasting a raw PAT into a config file. This is not the [Docs MCP](/v2/agentic/docs-mcp), which only searches these documentation pages.
+Choose the server for the task before connecting an assistant.
+
+| Task | MCP server | Access |
+| --- | --- | --- |
+| Find a public brain, preview examples or ask for evidence | [Hub MCP](/v2/hub-mcp) at `https://brainapi.lumen-labs.ai/api/hub/mcp` | Anyone can call `search_brains` and `get_brain`. One Hub OAuth approval lets the agent ask across all live public brains within the selected team's allowance and approved limits. |
+| Work with your own brain and graph | [Product MCP](/v2/agentic/MCP) | Use a brain-scoped PAT or the product OAuth flow below. |
+| Look up BrainAPI documentation | [Docs MCP](/v2/agentic/docs-mcp) at `https://brainapi.lumen-labs.ai/docs/mcp` | Public documentation only. No credentials required. |
+
+The **product MCP server** is a separate process (commonly port **8001**, path `/mcp`) that exposes BrainAPI as tools an assistant can call: search, traverse the graph, list brains, verify facts, inspect conflicts, and read source versions. **OAuth** (2.21.1) is an optional sign-in so a hosted assistant can connect without you pasting a raw PAT into a config file.
 
 ## Why it exists
 
@@ -70,16 +78,13 @@ flowchart TD
 
 **When.** Use a review-only PAT when the assistant should verify facts; otherwise leave verification off.
 
-### Docs MCP versus product MCP
+### Keep server credentials separate
 
-**What.** Docs MCP is `https://brainapi.lumen-labs.ai/docs/mcp` and only fetches documentation.
-
-**Why.** Coding agents need the docs; they should not receive your tenant data as a side effect.
-
-**When.** Configure both as separate servers. Never reuse a brain PAT on the docs endpoint expecting it to search a brain.
+Every live public listing is included automatically. Reuse the Hub connection across public brains. Select each by its `slug`. Send a brain PAT only to the trusted product server or its consent page. For an app restricted to one shared brain with direct developer access enabled, the [listing-specific MCP endpoint](/v2/shared-brains#connect-an-app-to-one-brain) uses a dedicated bearer token. Keep all credentials off the Docs MCP connection.
 
 ## Technical reference
 
+- [Find and query a shared brain](/v2/shared-brains)
 - [Connect agents](/v2/agentic)
 - [Product MCP](/v2/agentic/MCP)
 - [Docs MCP](/v2/agentic/docs-mcp)
@@ -87,5 +92,3 @@ flowchart TD
 - [Conflicts](/v2/retrieval/conflicts)
 - [Configuration](/v2/configuration)
 - [What's new](/v2/changelog)
-
-For the public Hub catalog and listing-specific queries, see [Find and query a shared brain](/v2/shared-brains).
