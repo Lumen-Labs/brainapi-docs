@@ -7,7 +7,7 @@ Choose the server for the task before connecting an assistant.
 
 | Task | MCP server | Access |
 | --- | --- | --- |
-| Find a public brain, preview examples or ask for evidence | [Hub MCP](/v2/hub-mcp) at `https://brainapi.lumen-labs.ai/api/hub/mcp` | Anyone can call `search_brains` and `get_brain`. One Hub OAuth approval lets the agent ask across eligible brains within the selected team's allowance and approved limits. |
+| Find a public brain, preview examples or ask for evidence | [Hub MCP](/v2/hub-mcp) at `https://brainapi.lumen-labs.ai/api/hub/mcp` | Anyone can call `search_brains` and `get_brain`. One Hub OAuth approval lets the agent ask across all live public brains within the selected team's allowance and approved limits. |
 | Work with your own brain and graph | [Product MCP](/v2/agentic/MCP) | Use a brain-scoped PAT or the product OAuth flow below. |
 | Look up BrainAPI documentation | [Docs MCP](/v2/agentic/docs-mcp) at `https://brainapi.lumen-labs.ai/docs/mcp` | Public documentation only. No credentials required. |
 
@@ -80,7 +80,7 @@ flowchart TD
 
 ### Keep server credentials separate
 
-Reuse the Hub connection across eligible public brains. Select each by its `slug`. Send a brain PAT only to the trusted product server or its consent page. For an app restricted to one shared brain, the [listing-specific MCP endpoint](/v2/shared-brains#connect-an-app-to-one-brain) uses a dedicated bearer token. Keep all credentials off the Docs MCP connection.
+Every live public listing is included automatically. Reuse the Hub connection across public brains. Select each by its `slug`. Send a brain PAT only to the trusted product server or its consent page. For an app restricted to one shared brain with direct developer access enabled, the [listing-specific MCP endpoint](/v2/shared-brains#connect-an-app-to-one-brain) uses a dedicated bearer token. Keep all credentials off the Docs MCP connection.
 
 ## Technical reference
 
