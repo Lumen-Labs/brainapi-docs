@@ -1,0 +1,104 @@
+---
+title: Plugins in BrainAPI Cloud
+description: Install plugins on your server, turn them on per brain, and understand what shared brains can run
+---
+
+In BrainAPI Cloud a plugin has two states, and they are separate on purpose.
+
+| State | Where it applies | Who it affects |
+| --- | --- | --- |
+| Installed | A BrainAPI server | Makes the plugin available to every brain on that server |
+| Turned on | One brain | Lets only that brain use the plugin |
+
+A brain that has not turned a plugin on cannot call it. Search ignores its reranker and retriever, its routes return `403`, and it cannot read anything through the plugin.
+
+## Add a plugin to a brain
+
+Open a brain, then open **Settings** and find **Plugins**. The panel groups plugins into what is on this brain, what you can add, and what needs a private server.
+
+1. Choose **Add to this brain** on a plugin.
+2. Read what the plugin can access, then confirm.
+3. The plugin shows **Turning on…** and then **On**.
+
+Turning a plugin off stops it on that brain. Your data stays and you can add it again at any time. Other brains on the same server are not affected. The change reaches every BrainAPI process within about 15 seconds.
+
+## Shared brains
+
+Free shared brains can use plugins from the Lumen catalog. These plugins run in an isolated sandbox, not inside the BrainAPI process, so they cannot affect other brains on the same server.
+
+- Turning a plugin on is immediate because the catalog is already installed on the shared server.
+- A plugin that is still rolling out to your server shows as unavailable until it is ready there.
+- Plugins that need access beyond the sandbox, such as middleware or MCP tools, need a private server.
+- Each brain can turn on a small number of plugins. The panel shows how many you have used.
+- Plugins from other publishers go through an automated safety review the first time anyone turns them on, as described below. A plugin that passes shows a notice and you confirm that you trust it before it turns on. BrainAPI can pause a publisher at any time, which turns their plugins off on every brain.
+
+### Automated safety review
+
+When you turn on a published plugin that is not yet available on shared brains, BrainAPI reviews it automatically. Nobody has to approve it by hand.
+
+1. The plugin shows **Under review** on your brain. This usually takes a minute or two.
+2. BrainAPI downloads the exact published archive and checks its contents against the sandbox rules: manifest, permissions, dependencies, models and code.
+3. Two independent model reviews read every file and look for hidden behaviour, data exfiltration, triggers, obfuscation and anything that does more than the plugin says it does.
+4. If both reviews agree the plugin is safe, it is added to shared brains and turns on for your brain as soon as it is ready on your server. The BrainAPI team is notified of every addition.
+5. If anything fails or the reviews disagree, the plugin is rejected and stays off. A review that could not finish, for example because the service was busy, is retried automatically.
+
+A review applies to one exact archive. Publishing a new version of a plugin is reviewed again before it replaces the old one. Anyone who turns on the same plugin while a review is running sees the same result.
+
+## Dedicated brains
+
+A brain on a private server can use sandboxed plugins and plugins that run inside your server.
+
+1. If the plugin is not installed on your server yet, an Owner or Admin installs it from the brain's **Plugins** panel. The server restarts briefly.
+2. Each brain then turns the plugin on for itself.
+
+Installing from one brain makes the plugin available on the server. It does not turn it on for your other brains. Uninstalling is blocked while any brain still has the plugin turned on, and the error names the reason.
+
+Members can turn plugins on and off. Only Owners and Admins can install or uninstall them.
+
+## What a plugin can access
+
+Every plugin declares the permissions it needs, and the panel shows them in plain language before you confirm.
+
+| Permission | What it lets the plugin do |
+| --- | --- |
+| `data:read` | Read basic details about this brain |
+| `vector:read` | Search this brain's passages |
+| `graph:read` | Look up entities in this brain's graph |
+| `llm:small` | Ask a small language model a question, within a rate limit |
+| `storage:own` | Keep a small amount of the plugin's own data for this brain |
+
+A plugin only ever sees the brain that called it. It cannot read another brain, and a permission it did not declare is refused even if the plugin asks for it.
+
+## When a plugin is unavailable
+
+A sandboxed plugin can be slow or down. BrainAPI keeps your brain working.
+
+- A reranker that fails or times out falls back to the standard Search order. The request still succeeds.
+- A retriever that fails contributes no extra candidates.
+- After three failures in a row BrainAPI stops calling the plugin for 30 seconds. The panel shows **Temporarily unavailable** while this is happening.
+- A plugin call is cut off after 5 seconds.
+
+## Self-hosted servers
+
+The per-brain gate is off by default so existing self-hosted setups behave as before. To require each brain to opt in, set `PLUGIN_BRAIN_OPT_IN=1`. The gate fails closed: if the brain's plugin list cannot be read, the plugin is treated as off.
+
+Manage a brain's plugins with the system API and the system token:
+
+```bash
+curl -H "BrainPAT: $BRAINPAT_TOKEN" \
+  http://localhost:8000/system/brains/my-brain/plugins
+
+curl -X PUT -H "BrainPAT: $BRAINPAT_TOKEN" \
+  http://localhost:8000/system/brains/my-brain/plugins/search-rerank
+
+curl -X DELETE -H "BrainPAT: $BRAINPAT_TOKEN" \
+  http://localhost:8000/system/brains/my-brain/plugins/search-rerank
+
+curl -X PUT -H "BrainPAT: $BRAINPAT_TOKEN" -H "Content-Type: application/json" \
+  -d '{"plugins": ["search-rerank"]}' \
+  http://localhost:8000/system/brains/my-brain/plugins
+```
+
+The last call replaces the whole list. Enabling a plugin that is not installed returns `PLUGIN_NOT_INSTALLED`, and an unknown brain returns `BRAIN_NOT_FOUND`.
+
+To run sandboxed plugins on your own server, see [Run in the sandbox](/v2/plugins/authoring#run-in-the-sandbox).

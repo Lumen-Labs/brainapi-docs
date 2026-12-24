@@ -41,6 +41,10 @@ Restart the affected API, worker, or MCP process after installation. The loader 
 
 The registry defaults to `https://registry.brain-api.dev`. Override it with `PLUGIN_REGISTRY_URL`. Publishing also requires `PLUGIN_PUBLISHER_ID` and `PLUGIN_PUBLISHER_API_KEY`.
 
+## Use plugins in BrainAPI Cloud
+
+In the cloud dashboard you add a plugin to a brain from its settings. Installing a plugin on a server and turning it on for a brain are separate steps, so a plugin only runs for brains that opted in. See [Plugins in BrainAPI Cloud](/v2/plugins/cloud).
+
 ## Failure behavior
 
 - An invalid manifest, dependency failure, import error, or registration error marks that plugin failed while BrainAPI reports the loader result.

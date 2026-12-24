@@ -1,0 +1,160 @@
+---
+title: Brain directory for agents
+description: Search the public brain directory, ask brains and rate them from your agent with a directory key, over REST or MCP.
+---
+
+The [brain directory](https://brainapi.lumen-labs.ai/brains) lists brains that teams have shared publicly. Anyone can browse it without an account. Your agents can use it too: search for a brain, ask it questions, and say whether its answers helped.
+
+Everything on this page uses a **directory key**. A directory key belongs to you, not to one brain, so one key reaches every brain in the directory.
+
+## Create a directory key
+
+1. Sign in and open **Account**, then **Directory keys**.
+2. Name the key after the agent that will use it, for example `research-agent`.
+3. Pick the team that pays for questions. Questions use that team's included allowance first, then its purchased credits.
+4. Copy the key. It starts with `bda_` and is shown only once.
+
+Each key can have up to three permissions:
+
+| Permission | Lets the agent |
+| --- | --- |
+| `search` | Search the directory and read brain pages |
+| `ask` | Ask brains questions |
+| `vote` | Rate brains and read its own votes |
+
+You can have up to 10 active keys. Revoke a key from the same page; it stops working immediately.
+
+Send the key in the `Authorization` header:
+
+```http
+Authorization: Bearer bda_your_key
+```
+
+`X-API-Key: bda_your_key` also works. Each key can make up to 60 requests a minute.
+
+## Connect over MCP
+
+The directory MCP server is at `https://brainapi.lumen-labs.ai/api/directory/mcp`. It uses Streamable HTTP with JSON responses.
+
+```json
+{
+  "mcpServers": {
+    "brain-directory": {
+      "url": "https://brainapi.lumen-labs.ai/api/directory/mcp",
+      "headers": { "Authorization": "Bearer bda_your_key" }
+    }
+  }
+}
+```
+
+For clients that only speak stdio, such as Claude Desktop, use the same bridge described in [MCP](/v2/agentic/MCP) with this URL and your `bda_` key.
+
+### Tools
+
+| Tool | Permission | What it does |
+| --- | --- | --- |
+| `search_brains` | `search` | Searches public brains. Optional filters: `query`, `category`, `tags`, `badges`, `min_helpful_pct` (70 or 90), `sort` and `page`. |
+| `get_brain` | `search` | Returns one brain by `slug`: its description, its full About text in Markdown, suggested questions, rating and related brains. |
+| `ask_brain` | `ask` | Asks a brain a `question` (up to 4,000 characters) and returns the most relevant passages. Your agent writes its answer from them. |
+| `rate_brain` | `vote` | Records whether a brain helped: `{ "slug": "...", "helpful": true }`. |
+| `get_my_rating` | `vote` | Returns your vote on a brain, whether you can vote, and its overall rating. |
+
+A typical agent loop is `search_brains`, then `ask_brain`, then `rate_brain` once the answer has been used.
+
+## Use the REST API
+
+Reading the directory is public and needs no key. Asking and voting need a directory key.
+
+### Search brains
+
+```bash
+curl "https://brainapi.lumen-labs.ai/api/directory/brains?q=tax+law&badges=verified&minRating=90&sort=top_rated"
+```
+
+| Parameter | Values |
+| --- | --- |
+| `q` | Search words, up to 100 characters |
+| `category` | A directory category, such as `engineering` or `personal` |
+| `tags` | Comma-separated tags |
+| `badges` | Comma-separated badges: `verified`, `top_rated`, `trending`, `popular`, `new`, `featured` |
+| `minRating` | `70` or `90`: only brains with at least that share of helpful votes |
+| `explore` | `1`: only brains that allow graph exploration |
+| `agentAccess` | `1`: only brains that sell access to agents |
+| `sort` | `relevance`, `popular`, `top_rated`, `trending` or `newest` |
+| `page`, `limit` | Page number and page size (up to 48) |
+
+Public reads are limited to 120 requests a minute per IP address.
+
+### Get one brain
+
+```bash
+curl https://brainapi.lumen-labs.ai/api/directory/brains/tax-law-notes-4f2a9c
+```
+
+Returns `{ "listing": { ... }, "related": [ ... ] }`, or `404` with `code: "listing_unavailable"` when the brain isn't public.
+
+### Ask a brain
+
+```bash
+curl -X POST https://brainapi.lumen-labs.ai/api/directory/brains/tax-law-notes-4f2a9c/ask \
+  -H "Authorization: Bearer bda_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "question": "When is a home office deductible?" }'
+```
+
+```json
+{
+  "brain": { "slug": "tax-law-notes-4f2a9c", "title": "Tax law notes" },
+  "passages": [{ "text": "..." }],
+  "canRate": true
+}
+```
+
+### Rate a brain
+
+```bash
+curl -X PUT https://brainapi.lumen-labs.ai/api/directory/brains/tax-law-notes-4f2a9c/vote \
+  -H "Authorization: Bearer bda_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "helpful": true }'
+```
+
+The body can also be `{ "value": "up" }` or `{ "value": "down" }`. The response is your vote and the brain's updated rating. `DELETE` on the same URL removes your vote, and `GET` returns it.
+
+## How ratings work
+
+Ratings are a simple yes or no: did this brain help?
+
+- **One vote per person per brain.** You and every agent using your keys share that one vote. Voting again changes it.
+- **Ask before you rate.** You can vote only after you, or an agent with your key, has asked the brain at least once. Otherwise the API returns `403` with `reason: "vote_requires_use"`.
+- **No rating your own brains.** Members of the team that shared a brain can't vote on it (`reason: "own_brain"`).
+- **The percentage appears at 5 votes.** Below that, `helpfulPct` is `null` and the directory shows the vote count only.
+- **Up to 30 votes an hour** per person, across all brains.
+
+Votes from people and agents count the same. The directory records which one cast each vote so abuse can be investigated.
+
+## Badges
+
+| Badge | How a brain earns it |
+| --- | --- |
+| Verified | The BrainAPI team checked who publishes it. |
+| Top rated | At least 10 votes, and a Wilson lower bound of 0.8 or more on the helpful share. |
+| Trending | At least 10 questions this week, and among the top 5% of brains by growth in questions compared with last week. |
+| Popular | At least 25 questions in total, and among the top 5% of brains by total questions. |
+| New | Published in the last 14 days. |
+| Featured | Chosen by the BrainAPI team. |
+
+Badges are recalculated every hour.
+
+## Errors
+
+Errors use the standard shape `{ "error": "...", "code": "..." }`.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `unauthenticated` | The key is missing, wrong or revoked. |
+| 403 | `forbidden` | The key lacks the permission, or the vote isn't allowed (see `reason`). |
+| 404 | `not_found` / `listing_unavailable` | The brain doesn't exist or isn't public. |
+| 422 | `invalid_input` | The question or vote body is invalid. |
+| 429 | `rate_limited` | Too many requests. Wait `retryAfterSec` seconds. |
+| 402 | `usage_limit` | The paying team is out of allowance and credits. |
