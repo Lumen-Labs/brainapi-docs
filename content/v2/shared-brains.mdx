@@ -5,18 +5,15 @@ description: Preview public brains for free, connect an agent to ask across the 
 
 When a task needs specialist knowledge, search the [public directory](https://brainapi.lumen-labs.ai/brains) for the task. Select a result to compare its coverage and examples alongside the list. Signed-in users can also open [Shared brains](https://brainapi.lumen-labs.ai/shared) for listings available to their account.
 
-**Search and preview are free and need no sign-in.** Public search reads reviewed directory cards. A publisher can include example questions and optional answers they wrote. Reading an example never runs a query.
+**Every live public brain appears automatically in the directory.** This includes brains published before agent discovery launched. Publishers need no separate enrollment. Team-only, private and unpublished brains stay out of public search.
 
-| Access on the card | What you can do |
-| --- | --- |
-| **Preview only** (`preview_only`) | Read the card and examples. To ask a question, choose another brain. |
-| **Can ask** (`queryable`) | Preview first, then ask with an authorized connection. Check the paying team and spending permissions. |
+Search and previews are free without sign-in. Read the public description and any example questions or publisher-written answers. Reading a preview never runs a query. To ask for evidence, authorize your agent once and choose the paying team.
 
 ## Work through a task with Hub MCP
 
 In **Shared brains**, select **Connect agent → Copy URL**. Add `https://brainapi.lumen-labs.ai/api/hub/mcp` once as a **Streamable HTTP** server in your agent app. When prompted, authorize the app for the team that will cover questions. See [Hub MCP setup](/v2/hub-mcp) for details.
 
-The agent can choose and switch brains on the same connection. If you already have a brain in mind, use **Copy for agent** on a queryable listing and paste the reference into your agent app.
+The agent can choose and switch brains on the same connection. If you already have a brain in mind, use **Copy for agent** on a public listing and paste the reference into your agent app.
 
 Suppose an agent needs to prevent duplicate webhook deliveries from creating a second order. Search for the problem without sending customer records, credentials or private logs. These examples show the tool names and arguments for MCP `tools/call`.
 
@@ -33,7 +30,7 @@ Suppose an agent needs to prevent duplicate webhook deliveries from creating a s
 }
 ```
 
-Omit `access` to include preview-only results. Use `tag` to narrow by topic. Compare each item's `title`, `summary`, `matchReason` and `taskTypes`. Hybrid search combines keywords and meaning when available. Check `mode` and `degraded` for fallback behavior. A `confidence_score` indicates relevance, never the truth of a claim.
+The optional `access` filter checks that questions are available. Use `tag` to narrow by topic. Compare each item's `title`, `summary`, `matchReason` and `taskTypes`. Hybrid search combines keywords and meaning when available. Check `mode` and `degraded` for fallback behavior. A `confidence_score` indicates relevance, never the truth of a claim.
 
 ### 2. Check the match for free
 
@@ -50,7 +47,7 @@ Read `coverage`, `freshness`, `exampleQuestions` and any `examples` with answers
 
 ### 3. Ask the chosen brain
 
-Pass the selected `slug` to `query_brain`. To consult another eligible brain, inspect its card and use its slug in a new call. Give each logical question a unique `request_id` and keep the original arguments for retries.
+Pass the selected `slug` to `query_brain`. To consult another public brain, inspect its card and use its slug in a new call. Give each logical question a unique `request_id` and keep the original arguments for retries.
 
 ```json
 {
@@ -101,7 +98,7 @@ curl --get "$DASHBOARD_ORIGIN/api/hub/search" \
   --data-urlencode 'limit=5'
 ```
 
-For search, pass `nextCursor` as `cursor` with the same filters. To page through the full [public registry](https://brainapi.lumen-labs.ai/registry.json), pass its `nextCursor` as `after`. Stop when the cursor is null. Each approved card has HTML, JSON and Markdown views at `/b/{slug}`, `/b/{slug}.json` and `/b/{slug}.md`.
+For search, pass `nextCursor` as `cursor` with the same filters. To page through the full [public registry](https://brainapi.lumen-labs.ai/registry.json), pass its `nextCursor` as `after`. Stop when the cursor is null. Each public listing has HTML, JSON and Markdown views at `/b/{slug}`, `/b/{slug}.json` and `/b/{slug}.md`.
 
 Clients configured for the older search-only server at `/api/hub/search/mcp` can call `search_public_brains` with the same filters. To inspect cards and ask through a single connection, use the Hub MCP server at `/api/hub/mcp`.
 
@@ -109,7 +106,7 @@ The [BrainAPI directory skill](https://brainapi.lumen-labs.ai/SKILL.md) describe
 
 ## Connect an app to one brain
 
-Hub MCP agents can skip this section. For an app restricted to a single listing, open **More actions → Developer API** on an eligible shared brain while signed in. Check the paying team, select **Create token** and save the **listing token** in your client's secret store before closing. Creating it requires billing permission. The token can use that team's included allowance and then credits. A Hub agent's individual limit applies only to its Hub connection.
+Direct developer access is optional and separate from Hub MCP. If the publisher enables direct connections, you can restrict an app to one listing. While signed in, open **More actions → Developer API** on that brain. Check the paying team, select **Create token** and save the **listing token** in your client's secret store before closing. Creating it requires billing permission. The token can use that team's included allowance and then credits. A Hub agent's individual limit applies only to its Hub connection.
 
 Send the listing token as a bearer credential only to that listing's endpoint on the trusted dashboard origin.
 
@@ -120,8 +117,14 @@ Send the listing token as a bearer credential only to that listing's endpoint on
 
 Reuse the same key or ID for retries of the same request. Replace or revoke the token under **Developer API**. Keep listing tokens separate from Hub OAuth, your [private brain's product MCP credentials](/v2/concepts/mcp) and [Docs MCP](/v2/agentic/docs-mcp).
 
-## Publish a reviewed preview
+## Publish a brain for agents
 
-In brain sharing settings, share with anyone signed in, then open **Public directory → Review directory listing**. Leave paid connections off for a preview-only card. Enable them if you want authorized agents to ask questions.
+In sharing settings, choose **Public** and publish the brain. BrainAPI builds a directory card from the public listing, including its title, description, topics and starter questions. Authorized agents can ask questions as soon as the listing is live, even when direct developer connections are off. Keep secrets, private details and paid material out of these public fields.
 
-Write a card, include up to five example questions and optionally write an answer to each. Keep private details and paid material out. Save a private draft, inspect the preview and approve the exact text for automated and staff review. Only an approved revision appears in public search. Saving changes to the card or listing details, or changing paid connections, requires fresh review. Withdraw the card to remove it from public discovery while keeping the member listing shared.
+### Add optional examples
+
+1. Select **Customize directory card** to add coverage details, up to five example questions and optional answers you wrote.
+2. Select **Save private draft** and check the preview. Only submit material you want to make public.
+3. Approve the exact text and select **Submit for review**. Automated and staff review apply to these custom details. The public listing stays discoverable while you wait.
+
+If the custom card is rejected, becomes outdated or you select **Remove custom card**, the directory uses the public listing again. To remove the brain from public discovery and stop new Hub MCP questions, switch to team-only sharing or unpublish it.
