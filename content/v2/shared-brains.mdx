@@ -14,11 +14,11 @@ When a task needs specialist knowledge, search the [public directory](https://br
 
 ## Work through a task with Hub MCP
 
-See [Hub MCP](/v2/hub-mcp) for compatible client setup and OAuth. For an app that uses one fixed brain, see [Connect an app to one brain](#connect-an-app-to-one-brain).
+In **Shared brains**, select **Connect agent → Copy URL**. Add `https://brainapi.lumen-labs.ai/api/hub/mcp` once as a **Streamable HTTP** server in your agent app. When prompted, authorize the app for the team that will cover questions. See [Hub MCP setup](/v2/hub-mcp) for details.
 
-Suppose an agent needs to prevent duplicate webhook deliveries from creating a second order. Search for the problem without sending customer records, credentials or private logs.
+The agent can choose and switch brains on the same connection. If you already have a brain in mind, use **Copy for agent** on a queryable listing and paste the reference into your agent app.
 
-Add `https://brainapi.lumen-labs.ai/api/hub/mcp` to your agent app as a **Streamable HTTP** server. Use **Connect agent → Browse publicly** in the directory to copy the URL and try a sample preview. The following JSON examples show the tool name and arguments for MCP `tools/call`.
+Suppose an agent needs to prevent duplicate webhook deliveries from creating a second order. Search for the problem without sending customer records, credentials or private logs. These examples show the tool names and arguments for MCP `tools/call`.
 
 ### 1. Find a brain that can answer
 
@@ -48,11 +48,9 @@ Use the `slug` from your result in place of the fictional slug below.
 
 Read `coverage`, `freshness`, `exampleQuestions` and any `examples` with answers. If you only need a publisher example, label it as such and link to the public page using its relative `href` on the dashboard origin. Stop if no brain fits. Recheck `access` before asking.
 
-### 3. Authorize the agent and ask
+### 3. Ask the chosen brain
 
-In a supported agent app, sign in through Hub OAuth and choose **Team for questions**. Review the app and return address, then select **Connect agent**. A new connection can ask eligible brains autonomously using included questions. Extra spending and voting start off.
-
-For a task authorized to use that team's allowance, send a new `request_id` for each logical question. Keep it with the original arguments for retries.
+Pass the selected `slug` to `query_brain`. To consult another eligible brain, inspect its card and use its slug in a new call. Give each logical question a unique `request_id` and keep the original arguments for retries.
 
 ```json
 {
@@ -111,7 +109,7 @@ The [BrainAPI directory skill](https://brainapi.lumen-labs.ai/SKILL.md) describe
 
 ## Connect an app to one brain
 
-For an integration that always queries the same brain, use a **listing token**. On a shared brain that offers app connections, check the paying team, select **Create token** and save the token in your client's secret store before closing. Creating it requires billing permission. The token can use that team's included allowance and then credits. A Hub agent's individual limit applies only to its Hub connection.
+Hub MCP agents can skip this section. For an app restricted to a single listing, open **More actions → Developer API** on an eligible shared brain while signed in. Check the paying team, select **Create token** and save the **listing token** in your client's secret store before closing. Creating it requires billing permission. The token can use that team's included allowance and then credits. A Hub agent's individual limit applies only to its Hub connection.
 
 Send the listing token as a bearer credential only to that listing's endpoint on the trusted dashboard origin.
 
@@ -120,7 +118,7 @@ Send the listing token as a bearer credential only to that listing's endpoint on
 | `POST /api/hub/listings/{slug}/query` | Send a JSON body such as `{"query":"How should I handle retries?"}` and an `Idempotency-Key` header. |
 | `/api/hub/listings/{slug}/mcp` | Call the listing's `query_brain` with `query` and `request_id`. The endpoint already selects the brain. |
 
-Reuse the same key or ID for retries of the same request. Replace or revoke the token on the shared brain page. Keep listing tokens separate from Hub OAuth, your [private brain's product MCP credentials](/v2/concepts/mcp) and [Docs MCP](/v2/agentic/docs-mcp).
+Reuse the same key or ID for retries of the same request. Replace or revoke the token under **Developer API**. Keep listing tokens separate from Hub OAuth, your [private brain's product MCP credentials](/v2/concepts/mcp) and [Docs MCP](/v2/agentic/docs-mcp).
 
 ## Publish a reviewed preview
 
