@@ -45,6 +45,7 @@ export function buildRootLlmsTxt(): string {
 - [Hub MCP](${markdownDocsUrl("/v2/hub-mcp")}): Connect an agent to discover, preview and query public brains.
 - [Shared-brain catalog](${markdownDocsUrl("/v2/shared-brains")}): Find public listings without credentials; querying a listing is separate and can use credits.
 
+- [Agent memory MCP](${markdownDocsUrl("/v2/agentic/agent-memory")}): Let a user's own agent find, save and update facts in one BrainAPI Cloud brain
 - [Product MCP](${markdownDocsUrl("/v2/agentic/MCP")}): Authenticated tools for working with BrainAPI knowledge graphs
 - [Docs MCP](${DOCS_BASE}/mcp): Unauthenticated Streamable HTTP MCP for searching and reading documentation
 - [Docs MCP discovery](${DOCS_BASE}/.well-known/mcp.json): Machine-readable Docs MCP endpoint metadata
