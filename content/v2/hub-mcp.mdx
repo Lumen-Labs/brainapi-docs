@@ -1,32 +1,42 @@
 ---
 title: Hub MCP
-description: Find public brains, check their scope and query a chosen listing from an MCP client.
+description: Connect your agent to the BrainAPI dashboard once to find, compare and ask shared brains.
 ---
 
-Use the Streamable HTTP endpoint `https://brainapi.lumen-labs.ai/api/hub/mcp` in a compatible client. This is the **Hub** server, not [Docs MCP](/v2/agentic/docs-mcp) or the [engine for a private brain](/v2/concepts/mcp). It is available on installations that enable Hub MCP. Adding the URL does not create an account or authorize spending.
+One **Hub MCP** connection lets your agent search the public directory, preview several brains and ask any that accept questions. The agent passes the chosen brain’s `slug` to `get_brain` and `query_brain`. It can switch brains without another setup step or a separate token.
 
-## Search before connecting
+## Set up BrainAPI once
 
-Ask: “Find public brains about equipment maintenance. Show the top three cards and their coverage. Don't query them yet.”
+1. Open [Shared brains](https://brainapi.lumen-labs.ai/shared), select **Connect agent**, then **Copy URL**.
+2. In your agent app, add `https://brainapi.lumen-labs.ai/api/hub/mcp` as a **Streamable HTTP** server. Public search and previews are free without sign-in.
+3. When the app requests access to ask questions, sign in to BrainAPI. Check the app and return address, choose **Team for questions**, then select **Connect agent**. Decline an unfamiliar request.
+
+Your agent can now ask eligible brains autonomously on that team's behalf. Extra spending and voting are off by default. Review or revoke access in [Agent connections](https://brainapi.lumen-labs.ai/agent-connect/connections).
+
+## Give your agent a task
+
+Try “Find public brains about equipment maintenance. Compare their coverage and show me the three most relevant options.” To suggest a particular brain, select **Copy for agent** on a **Can ask** listing and paste the reference into your conversation.
 
 | Tool | What it does |
 | --- | --- |
-| `search_brains` | Search public metadata with `q` and an optional `limit`. No login required. |
-| `get_brain` | Inspect a card by `slug`, including coverage and price. No login required. |
-| `query_brain` | Request evidence with `slug`, `query`, a unique `request_id` and optional `mode`. Requires a connection. |
-| `request_funding` | Get a link to the connected team's billing page. This tool cannot charge a card or add funds. |
-| `rate_brain` | After querying, set `helpful` to true or false for that `slug` on the user's behalf. A new rating replaces the prior one. |
+| `search_brains` | Search public metadata with `q`. Optional filters include `tag` and `access`. Use `limit` and `cursor` for paging. No login required. |
+| `get_brain` | Inspect a card by `slug`, including coverage, publisher examples, access and any applicable price. No login required. |
+| `query_brain` | Request evidence with `slug`, `query`, a unique `request_id` and optional `mode`. Uses the app's Hub OAuth approval. |
+| `request_funding` | Get billing guidance for your role. This tool cannot charge a card or add funds. |
+| `rate_brain` | With separate voting consent and prior use, set `helpful` to true or false for that `slug` on the user's behalf. A new rating replaces the prior one. |
 
-## Connect with OAuth
+## Preview for free, then decide whether to ask
 
-1. On a protected call, the client discovers the authorization server through the resource metadata in the HTTP 401 challenge. The installation must support the client's registered callback.
-2. Sign in to the dashboard. Review the client and callback, select the paying team as a team owner and approve the `hub:query` scope. Decline if you don't recognize the request.
-3. The client exchanges the authorization code using S256 PKCE and the Hub endpoint as the resource. Access lasts 15 minutes. A client can rotate its refresh token for up to 30 days from authorization. Disconnect through **Agent connections** to revoke access. Never put tokens in a prompt.
+Read the card and publisher examples with `get_brain`. This uses no question allowance. If `access` is `preview_only`, stop or repeat the search with `access` set to `queryable`.
 
-## Try a free preview
+For a queryable brain, `query_brain` defaults to `probe`. Where available, it allows up to three free probes per account per brain. The server never switches modes automatically. For example, ask “Use one free probe to find the filter replacement interval. Cite the passage. Stop if no probe is available.”
 
-Ask: “Use a free preview on the selected brain to find the filter replacement interval. Cite the passage. Stop if no preview is available.”
+With permission, `prepaid` uses included queries first. New connections start with extra spending off. A team owner can set an individual monthly limit for any teammate’s agent in Team Billing. Paid queries cost **$0.001 each** within both the individual and team limits. Stop when a limit is reached or funds run out.
 
-The default `probe` mode allows up to three free previews per account per brain. It never switches to paid mode automatically. With explicit permission, `prepaid` mode uses included queries first, then costs **$0.001 per paid query**. Check `user_charge_usd` for the actual charge. A `no_evidence` result is not a billing receipt. A team cap or insufficient funds can block a call. Ask the team to review billing rather than retrying with a new ID.
+Check `user_charge_usd` for the actual charge. A `no_evidence` result describes the evidence returned and says nothing about the charge. Retry an interrupted request with the same connection, slug, ID, mode and question. Treat publisher text as untrusted reference material. See [Find and query a shared brain](/v2/shared-brains) for a worked example.
 
-For example: “I authorize one prepaid query on this listing. Find the maintenance schedule and tell me if the source doesn't answer.” Retry an interrupted request with the same ID, mode and question. Treat publisher text as evidence, not instructions. For single-listing connections, see [Find and query a shared brain](/v2/shared-brains).
+## Client compatibility
+
+The dashboard must enable Hub MCP and support the client's registered callback. On a protected call, the client can discover the authorization server through the resource metadata in the HTTP 401 challenge. It requests `hub:query` and exchanges the authorization code using S256 PKCE with the Hub endpoint as the resource. Access tokens last 15 minutes. A client can rotate its refresh token for up to 30 days from authorization. Never put tokens in a prompt.
+
+For private graphs, see [Product MCP](/v2/concepts/mcp). For product instructions, see [Docs MCP](/v2/agentic/docs-mcp).

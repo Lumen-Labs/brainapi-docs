@@ -18,6 +18,13 @@
       "url": "https://brainapi.lumen-labs.ai/docs/mcp",
       "transport": "streamable-http",
       "description": "Search and fetch BrainAPI public documentation for coding agents"
+    },
+    {
+      "name": "brainapi-hub",
+      "url": "https://brainapi.lumen-labs.ai/api/hub/mcp",
+      "transport": "streamable-http",
+      "description": "Search and preview approved public brains with search_brains and get_brain without credentials. Hub OAuth is required to ask questions, check funding or rate a brain.",
+      "documentation_url": "https://brainapi.lumen-labs.ai/docs/v2/shared-brains"
     }
   ]
 }
