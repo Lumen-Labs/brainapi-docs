@@ -42,6 +42,7 @@ export function buildRootLlmsTxt(): string {
 
 ## Agent interfaces
 
+- [Connect to shared brains](${DOCS_BASE}/v2/connect/llms.txt): Setup steps for each app, sign-in, and what to do without MCP
 - [Find and query a shared brain](${markdownDocsUrl("/v2/shared-brains")}) explains how to check coverage, authorize questions and recover from limits.
 - [Hub MCP setup](${markdownDocsUrl("/v2/hub-mcp")}) covers authorization, client setup and query modes.
 - [Hub MCP](${DOCS_ORIGIN}/api/hub/mcp) supports anonymous search_brains and get_brain over Streamable HTTP. Use query_brain only with Hub OAuth, a queryable card and permission for the chosen mode.
@@ -61,6 +62,47 @@ export function buildRootLlmsTxt(): string {
 - [V2 docs](${DOCS_BASE}/llms/v2.txt): Current BrainAPI v2 documentation
 - [V1 docs](${DOCS_BASE}/llms/v1.txt): Legacy BrainAPI v1 documentation
 - [Full V2 markdown feed](${DOCS_BASE}/llms-full.txt): Consolidated public documentation for indexing
+`;
+}
+
+export function buildConnectLlmsTxt(): string {
+  return `# Connect an agent to BrainAPI shared brains
+
+> Open only the page that matches your situation. One connection covers every shared brain, and searching and previewing need no sign-in.
+
+**Already connected?** If you have the tools search_brains, get_brain and query_brain, possibly with a prefix, don't add the server again. Go to "Ask a shared brain".
+
+**Not connected?** Add ${DOCS_ORIGIN}/api/hub/mcp as a Streamable HTTP server named brainapi, with no key or header. If your prompt gives a different server URL, use that one. Open the guide for the app you're running in, and do the steps yourself where you can.
+
+**Never ask the user for a password, key, token or code in chat.**
+
+## Use a brain
+
+- [Ask a shared brain](${markdownDocsUrl("/v2/connect/ask")}): You have the tools. Preview for free, ask with approval and answer from the evidence.
+- [Sign in to ask questions](${markdownDocsUrl("/v2/connect/sign-in")}): query_brain returned 401 or unauthenticated. Covers which apps can sign in and what to do if yours can't.
+
+## Connect your app
+
+- [Claude](${markdownDocsUrl("/v2/connect/claude")}): Claude on the web, desktop or mobile
+- [Claude Code](${markdownDocsUrl("/v2/connect/claude-code")}): One terminal command
+- [ChatGPT](${markdownDocsUrl("/v2/connect/chatgpt")}): ChatGPT on the web
+- [Codex](${markdownDocsUrl("/v2/connect/codex")}): One terminal command or a config entry
+- [Cursor](${markdownDocsUrl("/v2/connect/cursor")}): An entry in mcp.json
+- [VS Code](${markdownDocsUrl("/v2/connect/vscode")}): GitHub Copilot in VS Code
+- [Gemini CLI](${markdownDocsUrl("/v2/connect/gemini-cli")}): One terminal command
+- [Grok](${markdownDocsUrl("/v2/connect/grok")}): Grok Bot and Grok Build
+- [Any other app](${markdownDocsUrl("/v2/connect/other")}): Hermes, OpenClaw, OpenCode, Goose, or an app that isn't listed or that you can't identify
+
+## When something is in the way
+
+- [Use BrainAPI without MCP](${markdownDocsUrl("/v2/connect/without-mcp")}): You can't add servers, or the new tools need a restart. Search and preview over plain HTTP.
+- [Fix a connection](${markdownDocsUrl("/v2/connect/troubleshooting")}): Missing tools, refused sign-in, limits and error codes
+
+## Related
+
+- [Overview of these guides](${markdownDocsUrl("/v2/connect")}): The same steps on one page
+- [Hub MCP](${markdownDocsUrl("/v2/hub-mcp")}): Tools, prices and spending limits
+- [Full documentation index](${DOCS_BASE}/llms.txt): Everything else in BrainAPI
 `;
 }
 

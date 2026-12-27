@@ -1,0 +1,23 @@
+---
+title: Connect ChatGPT to shared brains
+description: Add BrainAPI as a custom MCP server in ChatGPT on the web, then sign in to ask questions.
+---
+
+You can't add a server yourself in ChatGPT, so guide the user through these steps on the web. For Codex, use the [Codex guide](/v2/connect/codex).
+
+## Add the server
+
+Ask the user to:
+
+1. Open [Plugins](https://chatgpt.com/plugins) in ChatGPT.
+2. Select the plus button, then **Add custom MCP server**.
+3. Enter `BrainAPI` as the name and `https://brainapi.lumen-labs.ai/api/hub/mcp` as the **Server URL**.
+4. Keep authentication on **OAuth**.
+5. Read and accept the notice, then select **Create as a plugin**.
+6. Select **Connect**, sign in to BrainAPI, choose the **Team for questions** and select **Connect agent**.
+
+If the option is missing, the user's plan or workspace admin may not allow custom servers.
+
+## Check it
+
+Ask the user to select the BrainAPI plugin in the chat. Then call `get_brain` with the slug from your prompt and continue with [Ask a shared brain](/v2/connect/ask).

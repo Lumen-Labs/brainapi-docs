@@ -1,0 +1,30 @@
+---
+title: Connect Cursor to shared brains
+description: Add the BrainAPI server to Cursor's MCP settings and check that it works.
+---
+
+## Add the server
+
+Add `brainapi` to `~/.cursor/mcp.json`. Keep any servers that are already there.
+
+```json
+{
+  "mcpServers": {
+    "brainapi": {
+      "url": "https://brainapi.lumen-labs.ai/api/hub/mcp"
+    }
+  }
+}
+```
+
+To limit it to one project, use `.cursor/mcp.json` in that project instead.
+
+## Check it
+
+Ask the user to open **Customize** in the sidebar, find **brainapi** and turn it on. If the tools don't show up, restart Cursor or start a new chat. Until then, you can [preview over HTTP](/v2/connect/without-mcp).
+
+Then continue with [Ask a shared brain](/v2/connect/ask).
+
+## Sign in
+
+Previews work without it. To ask a question, the user can try the sign-in option next to **brainapi**. Sign-in from the Cursor desktop app isn't confirmed. If it's refused, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).

@@ -10,14 +10,14 @@ To switch brains, the agent passes a different `slug` to `get_brain` and `query_
 ## Set up BrainAPI once
 
 1. Open [Shared brains](https://brainapi.lumen-labs.ai/shared), select **Connect agent**, then **Copy URL**.
-2. In your agent app, add `https://brainapi.lumen-labs.ai/api/hub/mcp` as a **Streamable HTTP** server. Public search and previews are free without sign-in.
+2. In your agent app, add `https://brainapi.lumen-labs.ai/api/hub/mcp` as a **Streamable HTTP** server. Find the steps for your app in [Connect an agent](/v2/connect). Public search and previews are free without sign-in.
 3. When the app requests access to ask questions, sign in to BrainAPI. Check the app and return address, choose **Team for questions**, then select **Connect agent**. Decline an unfamiliar request.
 
 Once authorized, your agent can ask eligible public brains on that team's behalf. Extra spending and voting are off by default. Review or revoke access in [Agent connections](https://brainapi.lumen-labs.ai/agent-connect/connections).
 
 ## Give your agent a task
 
-Try “Find a public brain about Google Search Central. Show its coverage and sample questions without asking it anything.” To suggest a particular brain, select **Copy for agent** on a public listing and paste the reference into your conversation.
+Try “Find a public brain about Google Search Central. Show its coverage and sample questions without asking it anything.” To suggest a particular brain, select **Copy for agent** on a public listing and paste the prompt into your conversation. The prompt works whether or not your agent is connected yet.
 
 | Tool | What it does |
 | --- | --- |
@@ -40,6 +40,6 @@ Check `user_charge_usd` for the actual charge. A `no_evidence` result describes 
 
 ## Client compatibility
 
-The dashboard must enable Hub MCP and support the client's registered callback. On a protected call, the client can discover the authorization server through the resource metadata in the HTTP 401 challenge. It requests `hub:query` and exchanges the authorization code using S256 PKCE with the Hub endpoint as the resource. Access tokens last 15 minutes. A client can rotate its refresh token for up to 30 days from authorization. Never put tokens in a prompt.
+The dashboard must enable Hub MCP and support the client's registered callback. See [which apps can sign in](/v2/connect/sign-in#which-apps-can-sign-in). On a protected call, the client can discover the authorization server through the resource metadata in the HTTP 401 challenge. It requests `hub:query` and exchanges the authorization code using S256 PKCE with the Hub endpoint as the resource. Access tokens last 15 minutes. A client can rotate its refresh token for up to 30 days from authorization. Never put tokens in a prompt.
 
 For private graphs, see [Product MCP](/v2/concepts/mcp). For product instructions, see [Docs MCP](/v2/agentic/docs-mcp).
