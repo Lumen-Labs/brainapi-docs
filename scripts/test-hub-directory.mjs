@@ -123,4 +123,19 @@ test("the connect index links to a readable Markdown guide for every case", asyn
   }
   const root = await (await read("/llms.txt")).text();
   assert.ok(root.includes("(" + canonical + "/v2/connect/llms.txt)"));
+  const listings = await (await read("/v2/connect/directories.md")).text();
+  for (const value of [
+    "Official MCP Registry",
+    "dev.brain-api/brainapi",
+    "https://glama.ai/mcp/servers/Lumen-Labs/brainapi2",
+    "https://mcp.tc/i/brainapi",
+    "https://mcp.so/servers/brainapi",
+    "https://chatgpt.com/plugins",
+    "https://claude.ai/customize/connectors",
+    "https://cursor.com/marketplace",
+    "| Live |",
+  ]) {
+    assert.ok(listings.includes(value), value);
+  }
+  assert.doesNotMatch(listings, /Submitted|in review|Draft ready|Parked|invalid_request|platform\.openai\.com/);
 });
