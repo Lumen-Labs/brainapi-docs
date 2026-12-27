@@ -107,3 +107,20 @@ test("discovery points to the docs and the public directory without legacy API i
   assert.match(full, /\/api\/hub\/mcp/);
   assert.ok(full.includes(canonical + "/v2/shared-brains"));
 });
+
+test("the connect index links to a readable Markdown guide for every case", async () => {
+  const response = await read("/v2/connect/llms.txt");
+  assert.match(response.headers.get("content-type"), /^text\/plain/);
+  const index = await response.text();
+  assert.match(index, /Already connected\?/);
+  assert.match(index, /Not connected\?/);
+  const guides = [...index.matchAll(/\]\(([^)]+\/v2\/connect[^)]*\.md)\)/g)].map((match) => match[1]);
+  const published = (await (await read("/sitemap.xml")).text()).match(/<loc>[^<]+\/v2\/connect[^<]*<\/loc>/g);
+  assert.equal(new Set(guides).size, published.length);
+  for (const url of guides) {
+    const markdown = await read(url.slice(canonical.length));
+    assert.match(markdown.headers.get("content-type"), /^text\/markdown/);
+  }
+  const root = await (await read("/llms.txt")).text();
+  assert.ok(root.includes("(" + canonical + "/v2/connect/llms.txt)"));
+});

@@ -1,0 +1,48 @@
+---
+title: Connect an agent to shared brains
+description: Check whether you already have BrainAPI, add it if you don't, then ask a shared brain. Start here if you came from a Copy for agent prompt.
+---
+
+These pages are written for the agent. "The user" is the person you're working for.
+
+One connection covers every shared brain, so you only do this once per app.
+
+## 1. Check what you already have
+
+Look in your tool list for `search_brains`, `get_brain` and `query_brain`. Apps often add a prefix, such as `mcp__brainapi__get_brain`.
+
+| What you find | What to do |
+| --- | --- |
+| The tools are there | You're connected. Go to [Ask a shared brain](/v2/connect/ask). Don't add the server again. |
+| The server is in your settings, but the tools are missing | Reload or restart the app. If that doesn't help, see [Fix a connection](/v2/connect/troubleshooting). |
+| Only `find_memory` or `save_memory` | That's the user's private memory, which is a separate connection. Keep it and continue with step 2. |
+| None of these | Continue with step 2. |
+
+## 2. Add the server
+
+| Setting | Value |
+| --- | --- |
+| Name | `brainapi` |
+| URL | `https://brainapi.lumen-labs.ai/api/hub/mcp` |
+| Type | Streamable HTTP, sometimes called HTTP or remote |
+| Key or header | None |
+
+If your prompt gives a different server URL, use that one in every example. It means the user's team runs its own dashboard.
+
+Open the guide for the app you're running in:
+
+- [Claude on the web, desktop and mobile](/v2/connect/claude)
+- [Claude Code](/v2/connect/claude-code)
+- [ChatGPT](/v2/connect/chatgpt)
+- [Codex](/v2/connect/codex)
+- [Cursor](/v2/connect/cursor)
+- [VS Code with GitHub Copilot](/v2/connect/vscode)
+- [Gemini CLI](/v2/connect/gemini-cli)
+- [Grok](/v2/connect/grok)
+- [Any other app](/v2/connect/other)
+
+If you can't add servers at all, [use BrainAPI without MCP](/v2/connect/without-mcp).
+
+## 3. Preview, then ask
+
+Searching and previewing are free and need no sign-in. Asking a question needs the user to [sign in](/v2/connect/sign-in) once. [Ask a shared brain](/v2/connect/ask) covers both.

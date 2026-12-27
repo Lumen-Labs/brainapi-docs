@@ -1,0 +1,33 @@
+---
+title: Connect Grok to shared brains
+description: Add the BrainAPI server to Grok Bot or Grok Build.
+---
+
+## Grok Bot
+
+If you can add an MCP server by URL, use the name `brainapi` and `https://brainapi.lumen-labs.ai/api/hub/mcp`, with no header.
+
+Otherwise, ask the user to:
+
+1. Open **Connect apps** and choose **Add a custom connector**.
+2. Choose the type **Remote HTTPS**.
+3. Enter `BrainAPI` as the name and `https://brainapi.lumen-labs.ai/api/hub/mcp` as the URL.
+4. If there's a client ID field, enter `grok-brainapi-hub`. Leave the secret empty.
+
+Every Bot on the account can then use the connection, so tell the user and add it only once.
+
+When the user wants to ask a question, start the connector's [sign-in](/v2/connect/sign-in).
+
+## Grok Build
+
+Run this yourself if you can use the terminal:
+
+```bash
+grok mcp add --transport http brainapi https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+Start a new session if the tools don't appear. Previews work without sign-in. Sign-in from Grok Build isn't confirmed, so if it's refused, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).
+
+## Check it
+
+Call `get_brain` with the slug from your prompt, then continue with [Ask a shared brain](/v2/connect/ask).

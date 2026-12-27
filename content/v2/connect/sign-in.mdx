@@ -1,0 +1,50 @@
+---
+title: Sign in to ask questions
+description: When a shared brain needs sign-in, which apps can do it, and what to do when yours can't.
+---
+
+`search_brains` and `get_brain` work without sign-in. `query_brain` needs the user to approve your app once. Start sign-in only when the user wants to ask a question.
+
+## Ask the user to sign in
+
+1. Start your app's own sign-in for the `brainapi` server. The guide for each app says where it is.
+2. Tell the user a BrainAPI page will open in their browser. They sign in, choose the **Team for questions**, then select **Connect agent**.
+3. When they're done, retry the same `query_brain` call on the same connection.
+
+Only the user can approve this. Never ask for a password, key, token or code in chat.
+
+Approval lasts up to 30 days and starts with included questions only. The user can review or end it in [Agent connections](https://brainapi.lumen-labs.ai/agent-connect/connections).
+
+## Which apps can sign in
+
+BrainAPI accepts sign-in only from apps it has approved. Last checked December 27, 2026:
+
+| App | Sign-in |
+| --- | --- |
+| Claude on the web, desktop and mobile | Accepted |
+| ChatGPT | Accepted |
+| Grok Bot | Accepted with a client ID |
+| Claude Code, Codex, VS Code | Not accepted yet |
+| Any other app | Not confirmed. Try once. |
+
+This list can change, so one attempt is always reasonable. If the page shows `invalid_request` or `invalid_client`, or your app says that client registration isn't supported, your app isn't approved. Don't keep retrying.
+
+### If your app asks for a client ID
+
+Most apps don't need one. If yours does, use the matching value and leave the client secret empty.
+
+| App | Client ID |
+| --- | --- |
+| Claude | `claude-brainapi-hub` |
+| ChatGPT | `chatgpt-brainapi-hub` |
+| Grok Bot | `grok-brainapi-hub` |
+
+These work only in the app they're listed for.
+
+## If your app can't sign in
+
+You can still search and preview for free. To get an answer, offer the user these options:
+
+- **Ask on the website.** Open `https://brainapi.lumen-labs.ai/shared/{slug}`, sign in and ask there. They can paste the answer back to you.
+- **Use an app that can sign in,** such as [Claude](/v2/connect/claude) or [ChatGPT](/v2/connect/chatgpt).
+- **Use a listing token.** This is for developers, covers one brain, and works only if its publisher allows it. See [Connect an app to one brain](/v2/shared-brains#connect-an-app-to-one-brain).
