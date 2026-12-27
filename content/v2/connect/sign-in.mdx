@@ -23,9 +23,11 @@ BrainAPI accepts sign-in only from apps it has approved. Last checked December 2
 | --- | --- |
 | Claude on the web, desktop and mobile | Accepted |
 | ChatGPT | Accepted |
-| Grok Bot | Accepted with a client ID |
+| Grok Bot | Accepted |
 | Claude Code, Codex, VS Code | Not accepted yet |
 | Any other app | Not confirmed. Try once. |
+
+Claude and Grok Bot use automatic OAuth sign-in (CIMD). They don't need a client ID.
 
 This list can change, so one attempt is always reasonable. If the page shows `invalid_request` or `invalid_client`, or your app says that client registration isn't supported, your app isn't approved. Don't keep retrying.
 
@@ -37,7 +39,6 @@ Most apps don't need one. If yours does, use the matching value and leave the cl
 | --- | --- |
 | Claude | `claude-brainapi-hub` |
 | ChatGPT | `chatgpt-brainapi-hub` |
-| Grok Bot | `grok-brainapi-hub` |
 
 These work only in the app they're listed for.
 
@@ -46,5 +47,5 @@ These work only in the app they're listed for.
 You can still search and preview for free. To get an answer, offer the user these options:
 
 - **Ask on the website.** Open `https://brainapi.lumen-labs.ai/shared/{slug}`, sign in and ask there. They can paste the answer back to you.
-- **Use an app that can sign in,** such as [Claude](/v2/connect/claude) or [ChatGPT](/v2/connect/chatgpt).
+- **Use an app that can sign in,** such as [Claude](/v2/connect/claude), [ChatGPT](/v2/connect/chatgpt) or [Grok Bot](/v2/connect/grok).
 - **Use a listing token.** This is for developers, covers one brain, and works only if its publisher allows it. See [Connect an app to one brain](/v2/shared-brains#connect-an-app-to-one-brain).
