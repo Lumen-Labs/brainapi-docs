@@ -7,7 +7,7 @@ This is the **documentation** MCP — search and fetch public docs as markdown. 
 
 **Endpoint:** `https://brainapi.lumen-labs.ai/docs/mcp`<br />
 **Discovery:** `https://brainapi.lumen-labs.ai/docs/.well-known/mcp.json`<br />
-**Machine index:** [/docs/llms.txt](/llms.txt) · append `.md` to any docs URL for markdown
+**Machine index:** [/docs/llms.txt](https://brainapi.lumen-labs.ai/docs/llms.txt) · append `.md` to any docs URL for markdown
 
 ## Tools
 
@@ -55,13 +55,13 @@ No `BrainPAT` is required — this server only serves public documentation.
 
 ## Agent workflow
 
-1. Prefer **V2** (`search_docs` with `tag: "v2"`, or start from [/docs/llms/v2.txt](/llms/v2.txt)).
+1. Prefer **V2** (`search_docs` with `tag: "v2"`, or start from [/docs/llms/v2.txt](https://brainapi.lumen-labs.ai/docs/llms/v2.txt)).
 2. `get_page` with a path like `/v2/ingestion/tasks`.
 3. For API calls: expect ingest **202** + `task_id`; poll `GET /tasks/{id}`; **404** means unknown task, not pending.
-4. Optional skill summary: [/docs/skill.md](/skill.md)
+4. Optional skill summary: [/docs/skill.md](https://brainapi.lumen-labs.ai/docs/skill.md)
 
 ## Related
 
 - [Product MCP](/v2/agentic/MCP) — tools against a live BrainAPI instance
-- [llms.txt](/llms.txt) — short TOC for agents
+- [llms.txt](https://brainapi.lumen-labs.ai/docs/llms.txt) — short TOC for agents
 - [Ingestion tasks](/v2/ingestion/tasks) — async poll contract

@@ -15,7 +15,11 @@ In **Shared brains**, select **Connect agent → Copy URL**. Add `https://braina
 
 The agent can choose and switch brains on the same connection. If you already have a brain in mind, use **Copy for agent** on a public listing and paste the reference into your agent app.
 
-Suppose an agent needs to prevent duplicate webhook deliveries from creating a second order. Search for the problem without sending customer records, credentials or private logs. These examples show the tool names and arguments for MCP `tools/call`.
+## Preview a brain for free
+
+Suppose you need to understand why a page still appears in search after a change to `robots.txt`. Use a public topic in your search. Keep private URLs, customer data and logs out of the request.
+
+The examples below show the tool names and arguments for MCP `tools/call`. Steps 1 and 2 require no credentials and use no question allowance.
 
 ### 1. Find a brain that can answer
 
@@ -23,39 +27,42 @@ Suppose an agent needs to prevent duplicate webhook deliveries from creating a s
 {
   "name": "search_brains",
   "arguments": {
-    "q": "prevent duplicate orders when a webhook retries",
-    "access": "queryable",
+    "q": "Google Search Central robots.txt and indexing",
     "limit": 5
   }
 }
 ```
 
-The optional `access` filter checks that questions are available. Use `tag` to narrow by topic. Compare each item's `title`, `summary`, `matchReason` and `taskTypes`. Hybrid search combines keywords and meaning when available. Check `mode` and `degraded` for fallback behavior. A `confidence_score` indicates relevance, never the truth of a claim.
+To see only brains that accept questions, set `access` to `queryable`. Use `tag` to narrow by topic. Compare each item's `title`, `summary`, `matchReason` and `taskTypes`. Hybrid search combines keywords and meaning when available. Check `mode` and `degraded` for fallback behavior. A `confidence_score` indicates relevance, never the truth of a claim.
 
 ### 2. Check the match for free
 
-Use the `slug` from your result in place of the fictional slug below.
+Use the `slug` of the listing you want to inspect. This example uses the SEO listing.
 
 ```json
 {
   "name": "get_brain",
-  "arguments": { "slug": "webhook-handbook-abc234" }
+  "arguments": { "slug": "seo-google-search-central-jjfg7t" }
 }
 ```
 
 Read `coverage`, `freshness`, `exampleQuestions` and any `examples` with answers. If you only need a publisher example, label it as such and link to the public page using its relative `href` on the dashboard origin. Stop if no brain fits. Recheck `access` before asking.
 
-### 3. Ask the chosen brain
+For this example, compare the [SEO (Google Search Central) brain](https://brainapi.lumen-labs.ai/b/seo-google-search-central-jjfg7t) with the [BrainAPI Developer Documentation brain](https://brainapi.lumen-labs.ai/b/brainapi-developer-documentation-fghlqe). The SEO listing covers crawling and indexing. The developer listing covers API integrations. To switch, pass a different slug to `get_brain` on the same connection.
 
-Pass the selected `slug` to `query_brain`. To consult another public brain, inspect its card and use its slug in a new call. Give each logical question a unique `request_id` and keep the original arguments for retries.
+Stop here if the preview answered your question. A sample question tells you what you can ask. It cannot establish the answer. For the rule itself, check [Google's noindex documentation](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
+
+## Ask the chosen brain with authorization
+
+Only continue if the card says `queryable`, your agent has Hub OAuth approval and the team has authorized this use. Pass the selected `slug` to `query_brain`. To consult another public brain, inspect its card and use its slug in a new call. Give each logical question a unique `request_id` and keep the original arguments for retries.
 
 ```json
 {
   "name": "query_brain",
   "arguments": {
-    "slug": "webhook-handbook-abc234",
-    "query": "Which identifier should an order handler store to recognize a retried delivery?",
-    "request_id": "orders-webhook-check-001",
+    "slug": "seo-google-search-central-jjfg7t",
+    "query": "How does blocking a page in robots.txt affect whether a crawler sees a noindex rule?",
+    "request_id": "seo-indexing-check-001",
     "mode": "prepaid"
   }
 }
@@ -93,7 +100,7 @@ Use the dashboard origin. For a self-hosted dashboard, replace the example origi
 ```bash
 DASHBOARD_ORIGIN=https://brainapi.lumen-labs.ai
 curl --get "$DASHBOARD_ORIGIN/api/hub/search" \
-  --data-urlencode 'q=prevent duplicate webhook deliveries' \
+  --data-urlencode 'q=Google Search Central robots.txt and indexing' \
   --data-urlencode 'access=queryable' \
   --data-urlencode 'limit=5'
 ```

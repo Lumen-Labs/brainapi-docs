@@ -236,6 +236,8 @@ for (const label of [
   "Public brain directory",
   "Public registry",
   "Directory skill",
+  "Agent memory MCP",
+  "Shared brain index",
   "Product MCP",
   "Docs MCP",
 ]) {
@@ -263,6 +265,9 @@ if (!sources.get("/v2/shared-brains")?.includes(hubMcpUrl)) {
 }
 
 const staleSnippets = [
+  { name: "retired directory API", pattern: "/api/directory/" },
+  { name: "retired directory tool", pattern: "ask_brain" },
+  { name: "broken marketing index", pattern: "https://brain-api.dev/llms.txt" },
   { name: "retired demo search URL", pattern: "brain-api.dev/api/demo/search" },
   { name: "retired sandbox CTA", pattern: "Try the anonymous sandbox" },
   { name: "retired contact address", pattern: "info@lumen-labs.ai" },

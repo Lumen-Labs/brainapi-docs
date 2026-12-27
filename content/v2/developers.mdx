@@ -1,10 +1,20 @@
 ---
 title: BrainAPI Developer Portal
-description: Integrate with BrainAPI through the authenticated REST API, MCP servers, OpenAPI contract, and official CLI
+description: Choose between agent memory, private knowledge graph retrieval and a public specialist brain. Follow a working example with REST or MCP.
 icon: Code2
 ---
 
-BrainAPI gives applications and agents durable, brain-scoped memory through typed REST and MCP interfaces. Start with the [Quickstart](/v2/quickstart), then use a personal access token when you are ready to ingest or retrieve your own data.
+[BrainAPI](https://brain-api.dev/) gives applications and agents a way to save private knowledge and consult specialist brains. Choose a workflow based on where the answer should come from.
+
+## Choose a workflow
+
+| You need to | Start here | Evidence to check |
+| --- | --- | --- |
+| Remember a user's preference across conversations | [Agent memory in BrainAPI Cloud](/v2/agentic/agent-memory#check-a-memory-across-conversations) | Save the Project Fern preference, then use `find_memory` in a new conversation. Check the returned fact for Friday. |
+| Answer a question from your own documents | [Private retrieval with REST](/v2/quickstart#ingest-one-document) | Ingest runbook RB-17, wait for the task and retrieve the passage that explains which action to take first. For linked facts, [inspect the graph](/v2/retrieval/entities/synergies). |
+| Find a specialist source an agent can consult | [Public directory and Hub MCP](/v2/shared-brains#preview-a-brain-for-free) | Search for Google Search Central, check the listing's coverage and inspect its sample questions. Asking for evidence is a separate, authorized step. |
+
+A database field works well for a single value you already look up by ID. If you have the exact official reference you need, read it directly. For example, check the [OpenAPI contract](https://brainapi.lumen-labs.ai/docs/openapi.json) for request fields. To explore integration questions, you can preview the [BrainAPI Developer Documentation brain](https://brainapi.lumen-labs.ai/b/brainapi-developer-documentation-fghlqe).
 
 <Cards>
   <Card title="OpenAPI 3.1" href="https://brainapi.lumen-labs.ai/docs/openapi.json" description="Download the complete machine-readable REST contract." />
@@ -99,6 +109,8 @@ All API failures are JSON. BrainAPI preserves the legacy `detail` field and adds
 Handle stable codes such as `AUTH_INVALID`, `BRAIN_ID_INVALID`, `BRAIN_NOT_FOUND`, `VERIFICATION_PERMISSION_DENIED`, `VALIDATION_ERROR`, `RESOURCE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`, and `INTERNAL_ERROR`. A missing PAT is `401`. A missing or unknown brain with fallback off is `406`. Log `error.request_id`; it matches the `X-Request-ID` response header. Retry `429` and `503` only with bounded exponential backoff. Do not automatically retry validation, authentication, or permission failures.
 
 ## MCP for agents
+
+[Choose an MCP server](/v2/agentic) based on the task. [Agent memory](/v2/agentic/agent-memory) connects to one cloud brain. [Hub MCP](/v2/hub-mcp) lets an agent search and preview public brains without credentials, then ask with Hub OAuth.
 
 Use the authenticated [Product MCP](/v2/agentic/MCP) on your API host (often `:8001`) when an agent should work with your knowledge graph. Use the public [Docs MCP](/v2/agentic/docs-mcp) when it should search or read BrainAPI documentation:
 

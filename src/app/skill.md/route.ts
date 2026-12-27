@@ -33,7 +33,8 @@ Do not use BrainAPI as general web search, as a transactional source of truth, o
 6. Ingest APIs return **202** + \`task_id\`. Poll \`GET /tasks/{id}\`. **404** means the task is unknown — not still pending.
 7. On failure, read \`error.code\`, \`error.resolution\`, and \`error.request_id\`; retain \`detail\` compatibility and report the matching \`X-Request-ID\` when escalating.
 8. Structured ingest uses event-centric \`IngestionTripleSet\` (not the old \`json_data\` element schema).
-9. Product MCP (graph tools) is separate from this **docs** MCP — see ${DOCS_BASE}/v2/agentic/MCP and ${DOCS_BASE}/v2/agentic/docs-mcp.
+9. For public specialist knowledge, follow the Hub MCP setup guide at ${DOCS_BASE}/v2/hub-mcp. Search and previews are free. Only ask with Hub OAuth and permission for the chosen mode. Connect private agent memory separately via ${DOCS_BASE}/v2/agentic/agent-memory.
+10. Product MCP (graph tools) is separate from this **docs** MCP — see ${DOCS_BASE}/v2/agentic/MCP and ${DOCS_BASE}/v2/agentic/docs-mcp.
 `;
 
 export function GET() {

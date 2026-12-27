@@ -5,9 +5,9 @@ import { pageIndexLineClean } from "@/lib/get-llm-text";
 export function buildRootLlmsTxt(): string {
   return `# BrainAPI
 
-> Memory and knowledge-graph infrastructure for applications and agents, with typed REST and MCP interfaces. Prefer V2 for new work.
+> BrainAPI lets applications and agents build private memory and consult specialist brains through REST and MCP. Prefer V2 for new work.
 
-**When to use BrainAPI:** Use it when an application or agent needs durable, brain-scoped memory; asynchronous ingestion of text, files, or structured events; hybrid passage search; graph context; entity relationships; or recommendations grounded in stored knowledge.
+**When to use BrainAPI:** Use it to recall facts across conversations, retrieve evidence from private documents or find a public brain with relevant coverage. If one known reference answers the question, consult it directly.
 
 **When not to use BrainAPI:** Do not use it as a general web search engine, a transactional system of record, or a replacement for short-lived prompt context.
 
@@ -18,14 +18,14 @@ export function buildRootLlmsTxt(): string {
 ## Start here
 
 - [Quickstart](${markdownDocsUrl("/v2/quickstart")}): Install, select a brain, ingest text, poll the task, and retrieve it
-- [BrainAPI Developer Portal](${markdownDocsUrl("/v2/developers")}): Authentication, quickstarts, API contracts, MCP, CLI, pricing (Ask $29, Build $99, Team $299, Studio $899; overage $0.000003/char), and support
+- [BrainAPI Developer Portal](${markdownDocsUrl("/v2/developers")}): Choose agent memory, private graph retrieval or a specialist brain. Compare worked examples, authentication and pricing.
 - [BrainAPI API documentation](${markdownDocsUrl("/v2/reference")}): Authored guidance and generated operation reference
 - [BrainAPI OpenAPI 3.1 specification](${DOCS_BASE}/openapi.json): Machine-readable REST contract for tools and function calling
 - [Regional API hosts](${markdownDocsUrl("/v2/reference/regional-hosts")}): Managed REST at https://system.us-east1.brainapi.lumen-labs.ai and https://system.europe-central2.brainapi.lumen-labs.ai. Public hosts may lag 2.21.0.
 - [BrainAPI authentication documentation](${markdownDocsUrl("/v2/brains-and-auth")}): BrainPAT, Bearer authentication, and brain selection
 - [BrainAPI CLI](${markdownDocsUrl("/v2/tui")}): Install the official brainapi-tui npm package and brainapi binary
 
-## Task-shaped entry points
+## Guides by task
 
 - [Choose a path](${markdownDocsUrl("/v2/use-cases")}): Start as an app developer, operator, or extension author
 - [Quickstart](${markdownDocsUrl("/v2/quickstart")}): Install, select a brain, ingest text, poll the task, and retrieve it
@@ -56,7 +56,8 @@ export function buildRootLlmsTxt(): string {
 
 ## Area indexes
 
-- [This agent index](https://brain-api.dev/llms.txt): Product-level discovery and usage guidance
+- [Documentation index](${DOCS_BASE}/llms.txt): Product guidance and API references
+- [Shared brain index](${DOCS_ORIGIN}/llms.txt): Find a public specialist brain and check access
 - [V2 docs](${DOCS_BASE}/llms/v2.txt): Current BrainAPI v2 documentation
 - [V1 docs](${DOCS_BASE}/llms/v1.txt): Legacy BrainAPI v1 documentation
 - [Full V2 markdown feed](${DOCS_BASE}/llms-full.txt): Consolidated public documentation for indexing

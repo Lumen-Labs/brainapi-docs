@@ -3,7 +3,7 @@ title: Hub MCP
 description: Connect your agent to the BrainAPI dashboard once to find, compare and ask shared brains.
 ---
 
-One **Hub MCP** connection lets your agent find and ask any live public brain. BrainAPI automatically includes existing and newly published public listings. Team-only, private and unpublished brains stay out of public search.
+With one **Hub MCP** connection, your agent can find and preview any live public brain. Authorized agents can ask brains marked `queryable`. BrainAPI automatically includes existing and newly published public listings. Team-only, private and unpublished brains stay out of public search.
 
 To switch brains, the agent passes a different `slug` to `get_brain` and `query_brain`. The same authorization works across the directory, even when a publisher has left direct developer connections off.
 
@@ -13,11 +13,11 @@ To switch brains, the agent passes a different `slug` to `get_brain` and `query_
 2. In your agent app, add `https://brainapi.lumen-labs.ai/api/hub/mcp` as a **Streamable HTTP** server. Public search and previews are free without sign-in.
 3. When the app requests access to ask questions, sign in to BrainAPI. Check the app and return address, choose **Team for questions**, then select **Connect agent**. Decline an unfamiliar request.
 
-Your agent can now ask public brains autonomously on that team's behalf. Extra spending and voting are off by default. Review or revoke access in [Agent connections](https://brainapi.lumen-labs.ai/agent-connect/connections).
+Once authorized, your agent can ask eligible public brains on that team's behalf. Extra spending and voting are off by default. Review or revoke access in [Agent connections](https://brainapi.lumen-labs.ai/agent-connect/connections).
 
 ## Give your agent a task
 
-Try “Find public brains about equipment maintenance. Compare their coverage and show me the three most relevant options.” To suggest a particular brain, select **Copy for agent** on a public listing and paste the reference into your conversation.
+Try “Find a public brain about Google Search Central. Show its coverage and sample questions without asking it anything.” To suggest a particular brain, select **Copy for agent** on a public listing and paste the reference into your conversation.
 
 | Tool | What it does |
 | --- | --- |

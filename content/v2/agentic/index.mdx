@@ -5,18 +5,16 @@ description: Give agents BrainAPI tools through MCP or plugin-provided capabilit
 
 Use MCP when an agent should decide which BrainAPI operation to call during a conversation or investigation. Use REST directly when your application already knows the operation and wants tighter control over retries, latency, and output handling.
 
-## Two MCP surfaces
+## Choose the MCP server for your task
 
-| Surface | Purpose |
-| --- | --- |
-| BrainAPI MCP server | Lets an agent read and write the configured BrainAPI instance. |
-| Documentation MCP | Lets coding agents search and read these documentation pages. |
+| Goal | Connection | Access |
+| --- | --- | --- |
+| Recall a preference in a later conversation | [Agent memory](/v2/agentic/agent-memory) on BrainAPI Cloud | Connect to one brain with the dashboard setup flow. |
+| Work directly with your own knowledge graph | [Product MCP](/v2/agentic/MCP) on the API host | Use a brain access token or supported product OAuth. |
+| Find and consult a public specialist brain | [Hub MCP](/v2/hub-mcp) on the dashboard host | Search and preview anonymously. Use Hub OAuth to ask a question. |
+| Search the API reference or read setup guides | [Docs MCP](/v2/agentic/docs-mcp) | Read public docs without credentials. |
 
-The documentation MCP does not grant access to a user's brain. The product MCP does not replace documentation about request contracts.
-
-## Start with a bounded toolset
-
-Expose only the tools an agent needs, supply the correct BrainPAT and brain mapping outside the prompt, and log tool inputs and outputs. A broad tool catalog increases selection ambiguity and the blast radius of a mistaken call.
+For a working example, [preview a specialist brain](/v2/shared-brains#preview-a-brain-for-free) or [save and recall a preference](/v2/agentic/agent-memory#check-a-memory-across-conversations). Use a separate connection for each type of access. Keep credentials and private text out of public searches.
 
 ## Extend with plugins
 

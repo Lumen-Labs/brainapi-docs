@@ -65,6 +65,13 @@ try {
   assert.equal(rateLimited.headers.get("Retry-After"), "60");
   assert.equal((await rateLimited.json()).error.code, "RATE_LIMITED");
 
+  // Check optional aliases separately from the canonical live docs routes.
+  for (const path of ["/llms.txt", "/openapi.json", "/.well-known/mcp.json"]) {
+    const response = await gateway.fetch(new Request("https://brain-api.dev" + path), env);
+    assert.equal(response.status, 200);
+    assert.equal(upstreamCalls.at(-1).url, "https://brainapi.lumen-labs.ai/docs" + path);
+  }
+
   const mcp = await gateway.fetch(new Request("https://brain-api.dev/mcp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
