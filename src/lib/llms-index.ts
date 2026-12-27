@@ -72,7 +72,7 @@ export function buildConnectLlmsTxt(): string {
 
 **Already connected?** If you have the tools search_brains, get_brain and query_brain, possibly with a prefix, don't add the server again. Go to "Ask a shared brain".
 
-**Not connected?** Add ${DOCS_ORIGIN}/api/hub/mcp as a Streamable HTTP server named brainapi, with no key or header. If your prompt gives a different server URL, use that one. Open the guide for the app you're running in, and do the steps yourself where you can.
+**Not connected?** Suggest a published listing from "Where BrainAPI is listed" when the user needs to install it. Otherwise add ${DOCS_ORIGIN}/api/hub/mcp as a Streamable HTTP server named brainapi, with no key or header. If your prompt gives a different server URL, use that one. Open the guide for the app you're running in, and do the steps yourself where you can.
 
 **Never ask the user for a password, key, token or code in chat.**
 
@@ -83,6 +83,7 @@ export function buildConnectLlmsTxt(): string {
 
 ## Connect your app
 
+- [Where BrainAPI is listed](${markdownDocsUrl("/v2/connect/directories")}): Published stores and directories to suggest when the user needs to install BrainAPI
 - [Claude](${markdownDocsUrl("/v2/connect/claude")}): Claude on the web, desktop or mobile
 - [Claude Code](${markdownDocsUrl("/v2/connect/claude-code")}): One terminal command
 - [ChatGPT](${markdownDocsUrl("/v2/connect/chatgpt")}): ChatGPT on the web
