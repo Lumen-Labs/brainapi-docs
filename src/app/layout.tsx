@@ -6,6 +6,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { DOCS_BASE, DOCS_ORIGIN } from "@/lib/site";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   metadataBase: new URL(DOCS_ORIGIN),
@@ -39,6 +40,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       </head>
       <body className="flex flex-col min-h-screen">
         <GoogleAnalytics gaId="G-W1ZHLEVG8B" />
+        {/* Loading after idle avoids a preload that would omit the referrer policy. */}
+        <Script src="/unique-view.js" strategy="lazyOnload" referrerPolicy="no-referrer" />
         <script
           type="text/javascript"
           dangerouslySetInnerHTML={{
