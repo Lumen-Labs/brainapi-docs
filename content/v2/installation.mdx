@@ -228,6 +228,11 @@ Replace every secret in the template. At minimum, Compose interpolation requires
       type: "string",
       required: true,
     },
+    BRAIN_PAT_ENCRYPTION_KEY: {
+      description: "Required. Standard base64 of 32 random bytes. Generate once with openssl rand -base64 32 and inject the same value into the API, MCP, workers, and migration process. Keep a recoverable copy separate from the registry.",
+      type: "string",
+      required: true,
+    },
     BRAINPAT_SCOPES: {
       description: "Space-separated scopes for the system PAT. Self-host templates set brainapi verification so the system PAT can verify and reject facts.",
       type: "string",
@@ -239,6 +244,16 @@ Replace every secret in the template. At minimum, Compose interpolation requires
       type: "string",
       required: false,
     },
+    BRAINAPI_KEY_AUTH_URL: {
+      description: "Optional. Hosts that accept managed API keys set this to the billing service private /internal/managed-keys/authorize endpoint on REST and MCP.",
+      type: "string",
+      required: false,
+    },
+    BRAINAPI_KEY_AUTH_SECRET: {
+      description: "Optional. Matching secret of at least 32 characters on REST, MCP, and the billing service when BRAINAPI_KEY_AUTH_URL is set.",
+      type: "string",
+      required: false,
+    },
   }}
 />
 
@@ -247,6 +262,18 @@ Application names from the templates also include `BRAINPAT_SCOPES`, `USAGE_CONT
 Fill model and embedding credentials for the providers you actually use. See [Configuration](/v2/configuration). Mount cloud credential files with a private Compose override; the production profiles do not bind a host credentials path.
 
 Set `BRAINPAT_SCOPES="brainapi verification"` (the env templates already do) so the system PAT can verify and reject facts from the dashboard. `POST /system/brains` accepts optional `pat_scopes` (`brainapi` and/or `verification`); the dashboard sends both when creating brains. Existing brains with empty `pat_scopes` stay `brainapi`-only.
+
+The engine requires `BRAIN_PAT_ENCRYPTION_KEY`. Generate it once per deployment and keep the same value across restarts. Never commit it, reuse the system PAT as the key, or regenerate it on start. A fresh install needs only this configuration.
+
+Existing installs that still store plaintext PATs must migrate offline before the new engine can read the registry. Stop writers, then from the repository root:
+
+```bash
+python -m scripts.migrate_brain_pats --dry-run
+python -m scripts.migrate_brain_pats --apply
+python -m scripts.migrate_brain_pats --dry-run
+```
+
+Keep services stopped until the second dry run reports zero registry changes. See [brain-pat-storage.md](https://github.com/Lumen-Labs/brainapi2/blob/main/docs/brain-pat-storage.md). Hosts that accept managed `bapi_` keys also set `BRAINAPI_KEY_AUTH_URL` and `BRAINAPI_KEY_AUTH_SECRET`. Standalone engines without that authorization service reject managed keys.
 
 Set `USAGE_CONTEXT_SECRET` to the same value on the engine, the [self-hosted dashboard](/v2/self-host-dashboard), and any proxy that signs `X-Usage-Context`. If they differ, dashboard Verify calls return 403, or writes are attributed to the system principal. Leave `MCP_OAUTH_ISSUER_URL` and `MCP_RESOURCE_SERVER_URL` empty unless you operate those endpoints; the template placeholders otherwise appear in live `WWW-Authenticate` headers.
 
@@ -328,7 +355,7 @@ Do not mount a volume over `/app/plugins`; custom plugins belong in `PLUGINS_EXT
 
 ## Backup and restore
 
-`deploy/brainapi-backup` writes to `/srv/brainapi/backups` by default (mode `0700`). Create that directory with sudo, or pass `--backup-dir`. Backups contain application data including stored brain credentials.
+`deploy/brainapi-backup` writes to `/srv/brainapi/backups` by default (mode `0700`). Create that directory with sudo, or pass `--backup-dir`. These stack backups contain application data including stored brain credentials. To download one portable brain, or to copy brains off-site with `POST /system/backups`, see [Export, import, and backups](/v2/ingestion/backups).
 
 The default `--project-name` matches compose: `brainapi` (light) and `brainapi-heavy` (heavy). Override `--project-name` only when you started the stack with a different name (CI uses `brainapi-ci`). A mismatched project name reports `service "postgres" is not running`. A failed backup deletes the partial directory so it does not leave a 0-byte dump.
 

@@ -9,7 +9,7 @@ Choose the server for the task before connecting an assistant.
 | --- | --- | --- |
 | Find a public brain, preview examples or ask for evidence | [Hub MCP](/v2/hub-mcp) at `https://brainapi.lumen-labs.ai/api/hub/mcp` | Anyone can call `search_brains` and `get_brain`. One Hub OAuth approval lets the agent ask across all live public brains within the selected team's allowance and approved limits. |
 | Save and recall facts in one cloud brain | [Agent memory](/v2/agentic/agent-memory) at `https://brainapi.lumen-labs.ai/api/agent/mcp` | Connect from the Agent tab with a dedicated key or supported sign-in. |
-| Work with your own brain and graph | [Product MCP](/v2/agentic/MCP) | Use a brain-scoped PAT or the product OAuth flow below. |
+| Work with your own brain and graph | [Product MCP](/v2/agentic/MCP) | Use a managed API key on configured hosts, a brain PAT for broader tools or the product OAuth flow below. |
 | Look up BrainAPI documentation | [Docs MCP](/v2/agentic/docs-mcp) at `https://brainapi.lumen-labs.ai/docs/mcp` | Public documentation only. No credentials required. |
 
 The **product MCP server** is a separate process (commonly port **8001**, path `/mcp`) that exposes BrainAPI as tools an assistant can call: search, traverse the graph, list brains, verify facts, inspect conflicts, and read source versions. **OAuth** (2.21.1) is an optional sign-in so a hosted assistant can connect without you pasting a raw PAT into a config file.
@@ -22,7 +22,7 @@ Everyday example: a support lead connects their help-center brain to a desktop a
 
 ## When to use it
 
-**Use product MCP** when an assistant should choose tools across several turns. **Use a PAT in the MCP adapter** for local desktop clients that you configure yourself. **Use hosted OAuth** when the assistant app must sign in through a browser.
+**Use product MCP** when an assistant should choose tools across several turns. Start with a [managed key](/v2/agentic/MCP#managed-api-keys) on upgraded hosts configured for scoped keys. Give each client only the permissions it needs. **Use hosted OAuth** when the assistant app must sign in through a browser.
 
 **Do not** point an assistant at Docs MCP and expect it to read your brain. **Do not** put the system PAT into OAuth consent; only a brain-scoped PAT can grant access. **Do not** expose every tool if the assistant only needs retrieve. **Do not** treat MCP as a replacement for your own backend when you already know the exact REST call.
 
@@ -40,7 +40,7 @@ flowchart TD
 ```
 
 1. Start the MCP server next to the API (`make start-mcp`, or `brainapi start`).
-2. Desktop clients that speak stdio typically use a small HTTP adapter pointed at `/mcp`, with a bearer PAT.
+2. Connect with Streamable HTTP at `/mcp` and send a single bearer credential. Desktop clients that speak stdio typically use a small HTTP adapter.
 3. If `MCP_OAUTH_ISSUER_URL` (or `MCP_HOSTED_OAUTH_ISSUER_URL`) is set, the server advertises OAuth. The assistant redirects a person to `/mcp-oauth/consent`.
 4. Consent stores OAuth parameters under a one-time `request_id`. The person submits a brain PAT. BrainAPI issues an authorization code and then access/refresh tokens. Stored PATs in Redis are encrypted (2.21.1).
 5. Tool calls still require that the token may access the requested `brain_id`.
@@ -49,7 +49,9 @@ flowchart TD
 
 ### Tool catalog (product MCP)
 
-**What.** Shipped tools include `get_search_operation_instructions`, `search_semantically`, `search_memory`, `traverse_graph`, `list_brains`, changelog and source-version readers, verification tools, and conflict tools. There is **no** MCP tool to start a conflict scan.
+For managed keys, call `list_brains` to see accessible brains on this host. Pass `brain_id` to every other tool. The [tool list by permission](/v2/agentic/MCP#managed-api-keys) covers retrieval, ingestion and task status. Raw queries and plugin tools are unavailable.
+
+**What.** The broader PAT interface includes `get_search_operation_instructions`, `search_semantically`, `search_memory`, `traverse_graph`, `list_brains`, changelog and source-version readers, verification tools, and conflict tools. There is **no** MCP tool to start a conflict scan.
 
 **Why.** Assistants need a small, documented set of verbs.
 

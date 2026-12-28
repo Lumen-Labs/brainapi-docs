@@ -16,9 +16,13 @@ Use MCP when an agent should decide which BrainAPI operation to call during a co
 
 For a working example, [preview a specialist brain](/v2/shared-brains#preview-a-brain-for-free) or [save and recall a preference](/v2/agentic/agent-memory#check-a-memory-across-conversations). Use a separate connection for each type of access. Keep credentials and private text out of public searches.
 
+## Start with a bounded toolset
+
+On upgraded, configured hosts, give each agent a [managed API key](/v2/agentic/MCP#managed-api-keys) limited to the tools and brains it needs. Supply credentials outside the prompt. Log the tool name and outcome while keeping credentials and private content out of logs.
+
 ## Extend with plugins
 
-Plugins can register additional MCP tools alongside REST routes and lifecycle hooks. Prefer a plugin tool when it represents one coherent domain operation; avoid exposing low-level storage primitives that require the model to reconstruct application invariants.
+Plugins can register additional MCP tools alongside REST routes and lifecycle hooks. Managed keys cannot invoke plugin tools. Keep low-level storage primitives out of an agent's toolset.
 
 ## Continue
 

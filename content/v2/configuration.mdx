@@ -10,6 +10,7 @@ BrainAPI reads configuration from the project `.env`. Start from `.env.example`,
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BRAINPAT_TOKEN` | Required | System administrator PAT. |
+| `BRAIN_PAT_ENCRYPTION_KEY` | Required | Base64 of 32 random bytes used to encrypt stored brain PATs. See [Installation](/v2/installation). |
 | `BRAIN_CREATION_ALLOWED` | `false` in runtime when unset | Create a missing selected brain automatically. The example file opts into `true`. |
 | `DEFAULT_BRAIN_FALLBACK` | `false` in runtime when unset | Resolve a missing selection to `default`. The example file opts into `true`. |
 | `CONSOLE_ENABLED` | `true` | Serve the web console from the API process. |

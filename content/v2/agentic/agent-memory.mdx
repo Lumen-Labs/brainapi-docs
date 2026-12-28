@@ -7,7 +7,7 @@ Connect an agent you already use, and it can save new facts to a brain in BrainA
 
 Your agent decides when to save. BrainAPI doesn't watch your apps, so set up a routine, schedule or instruction that tells the agent when to look for something new.
 
-This uses the dashboard's MCP server. To connect a client directly to an engine with a BrainPAT, see [MCP](/v2/agentic/MCP).
+This uses the dashboard's MCP server. To connect a client directly to an engine with a scoped API key or brain PAT, see [product MCP](/v2/agentic/MCP).
 
 ## Before you start
 
@@ -46,7 +46,7 @@ You can also download the instructions there as a skill file.
 
 | Tool | What it does |
 | --- | --- |
-| `find_memory` | Finds current facts with a `question`. Set `as_of` to see what was true on a date. |
+| `find_memory` | Finds current facts with a `question`. Set `as_of` to see what was true on a date. A plain date such as `YYYY-MM-DD` covers that full UTC day, through `23:59:59.999Z`. |
 | `save_memory` | Compares up to 20 `facts` with the brain, then saves the new ones. Each needs `text` and `source`. `valid_from`, `source_key` and `separate_from` are optional. |
 | `update_memory` | Replaces the fact in `fact_id` with a `correction` and a `reason`. The old version stays in history. |
 | `add_document` | Adds a whole note or page with a `title`, `text` and `source_key`. Use the same `source_key` when it changes. |

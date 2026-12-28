@@ -3,16 +3,82 @@ title: BrainAPI Authentication and Brains
 description: Authenticate requests and keep every BrainAPI operation in the intended brain
 ---
 
-Protected core requests need a valid PAT. Most data requests also need a brain identifier. Treat the token as authorization and the brain as the data boundary; do not infer either from user-provided content.
+For REST and [product MCP](/v2/agentic/MCP#managed-api-keys), start with a **managed API key** limited to the operations your app needs. Direct connections require a host upgraded and configured to validate these keys. Use a **brain PAT** for broader engine access and keep the system PAT in trusted operator services.
 
-`X-Brain-ID` is the alphanumeric Brain ID from the dashboard Settings page (`name_key`), not the display name. Letters and digits only: `supportkb` is valid, `Support KB` and `support-kb` are not.
+## Managed API keys
 
-## Token types
+On dashboards with **API keys** in Team settings, an Owner or Admin can issue a separate key for each integration. Open **Brain settings → API keys** for a key limited to one brain. Use **Team settings → API keys → Create key** to choose a brain, project or team.
+
+1. Give the key a recognizable name, such as `support-retrieval-prod`. Use a separate key for testing.
+2. Select the narrowest access that works. Project and team access includes future brains in that project or team. A single-brain key is tied to both the brain and its current project.
+3. Choose permissions. The dialog starts with read access only. New keys expire after 30 days by default. You can also choose 7, 90 or 365 days.
+4. Save the `bapi_` value in your server’s secret manager before closing the dialog. You can’t retrieve it again. The key list shows a masked identifier, permissions, usage and expiry.
+
+### Send a scoped request
+
+For direct REST, open **Connect → I'll set it up myself**. Set `BRAINAPI_URL` to the Brain URL without a trailing slash and `BRAINAPI_BRAIN_ID` to the alphanumeric Brain ID. Load `BRAINAPI_KEY` from your secret manager.
+
+```bash
+curl --fail-with-body "$BRAINAPI_URL/retrieve/context" \
+  -H "Authorization: Bearer $BRAINAPI_KEY" \
+  -H "X-Brain-ID: $BRAINAPI_BRAIN_ID" \
+  -H "Content-Type: application/json" \
+  --data '{"text":"What is our refund policy?"}'
+```
+
+Send exactly one authentication header. Direct REST also accepts `BrainPAT: $BRAINAPI_KEY` in place of the bearer header. Always include `X-Brain-ID`. Omit query parameters and top-level `brain_id` in REST bodies.
+
+| Permission | Direct REST | Request |
+| --- | --- | --- |
+| `retrieve` | `POST /retrieve/context` | JSON with `text`. Optional fields are `max_facts`, `max_passages`, `historical_limit`, `apply_fact_filter` and `use_ppr`. |
+| `retrieve` | `POST /retrieve/search` | JSON with `query` and optional `k`. Requires Search on the engine. |
+| `ingest` | `POST /ingest/` | Send `{"data":{"data_type":"text","text_data":"Example"}}` or `{"data":{"data_type":"json","json_data":{"title":"Example"}}}`. Optional top-level fields are `source_timestamp` and `skip_enrichment`. |
+| `tasks:read` | `GET /tasks/{task_id}` | Use the task ID returned by ingestion. This permission allows status lookups for tasks in the selected brain. |
+
+Ingestion returns **202** when queued. Give the same app `tasks:read` only if it needs to poll for completion.
+
+For **MCP**, use Streamable HTTP at the Brain URL with `/mcp` appended and the same bearer key. Run `list_brains`, then pass the alphanumeric `brain_id` to each other tool. See [MCP tools by permission](/v2/agentic/MCP#managed-api-keys).
+
+### Optional dashboard gateway
+
+The REST gateway can also reach brains on hosts without direct managed key support. Set `DASHBOARD_ORIGIN` to the dashboard origin shown in the **Gateway** example and `BRAIN_REF` to the 24-character **Brain reference** in Settings. The dashboard selects the engine using this reference. Send only the bearer credential and omit `X-Brain-ID`.
+
+```bash
+curl --fail-with-body "$DASHBOARD_ORIGIN/api/v2/brains/$BRAIN_REF/retrieve/context" \
+  -H "Authorization: Bearer $BRAINAPI_KEY" \
+  -H "Content-Type: application/json" \
+  --data '{"text":"What is our refund policy?"}'
+```
+
+Use the same methods, paths and fields as direct REST after the brain reference, with one difference. Gateway ingestion uses `POST /ingest` without the trailing slash. Omit query parameters and top-level `brain_id`. The gateway accepts JSON bodies up to 256 KiB for retrieval and 5 MiB for ingestion.
+
+### Shared limits and failures
+
+REST, MCP and the gateway share the key's last-use tracking, revocation and limit of **120 requests per minute**, including both values during replacement. The brain’s normal billing applies. Managed keys cannot sign in to the dashboard, manage keys, use system or Directory endpoints, run raw database queries or call plugins.
+
+A **401** means the key is missing, invalid, expired or revoked. **403** can mean the key lacks permission. **404** can mean the brain is outside the key’s access, unavailable or the operation is unsupported. A **429** indicates a rate or usage limit. A **503** can mean the service cannot verify access, check limits or reach the brain.
+
+### Replace or revoke
+
+Open **Team settings → API keys** and find the integration.
+
+- **Planned replacement**. Select **Replace** and choose immediate cutover, one hour or 24 hours. Copy the replacement, update your secret manager and restart any consumers that load secrets at startup. Test a permitted request. During overlap, check the last use of each value before the deadline.
+- **Possible leak**. Revoke the key or replace it with immediate cutover. Revocation blocks both the current and previous values. Review activity and usage and remove exposed copies. Requests already sent to the engine may finish.
+- **Change permissions**. Create a new key with the required access, switch the integration and revoke the old key. Replacement preserves the original permissions and target.
+
+Overlap never extends the old expiry. A further replacement ends any earlier overlap. Team keys stay active when their creator leaves. Review them during offboarding. [Directory keys](/v2/agentic/directory) are personal and have separate permissions.
+
+## Direct engine authentication
+
+For direct engine requests, use the alphanumeric **Brain ID** from Connect (`name_key`). For example, `supportkb` is valid. Display names such as `Support KB` and identifiers with hyphens are invalid. Validate which brain the caller can access before setting this header.
+
+### Token types
 
 | Token | Scope | Use it for |
 | --- | --- | --- |
+| Managed API key (`bapi_`) | One brain, project or team with explicit permissions | Supported REST and MCP operations on configured hosts. |
 | System `BRAINPAT_TOKEN` | All brains and `/system/*` | Administration, brain creation, trusted operations. |
-| Brain PAT | One stored brain | Application requests limited to that brain. |
+| Brain PAT | One stored brain | Broader engine operations for that brain. |
 
 Send either header form:
 
@@ -28,7 +94,7 @@ Examples in these docs use `BrainPAT` because it avoids ambiguity with other bea
 
 ## Select a brain
 
-BrainAPI resolves a brain in this order:
+Managed keys require `X-Brain-ID` on direct REST requests. For PATs, BrainAPI resolves a brain in the following order.
 
 1. `X-Brain-ID` header.
 2. `brain_id` query parameter.
@@ -74,11 +140,15 @@ Default PAT scopes are `brainapi`. Expert verification writes (`POST /model/fact
 - System PAT: space-separated `BRAINPAT_SCOPES`.
 - Brain PAT: stored `pat_scopes` on that brain.
 
-`GET /system/brains-list` requires the system PAT. Brain keys are omitted unless you pass `?include_pats=true`.
+`GET /system/brains-list` requires the system PAT. On updated hosts, brain keys are omitted unless you pass `?include_pats=true`. Older hosts may return secrets by default. Keep the response out of logs.
 
 Resolved scopes are cached for 30 seconds. See [Fact verification](/v2/retrieval/verification).
 
-v2.21.0 has no `POST /system/brains/{brain_id}/rotate-pat`. The engine issues a brain PAT when the brain is created. Do not call rotate-pat against this version.
+## Rotate a brain access key
+
+A brain PAT covers the brain’s engine operations. Only Owners and Admins can reveal it from Connect. On a dashboard and host that support replacement, open **Brain settings → API keys → Replace access key**, confirm the brain name and copy the new value from **Connect → I'll set it up myself**. Update each client that used this PAT, including MCP configurations. Replacement invalidates the old PAT immediately and leaves managed API keys in place.
+
+For a standalone engine, check the deployed build for `POST /system/brains/{brain_id}/rotate-pat`. The v2.21.0 reference snapshot does not include that route. On builds that expose it, a system operator can send the system PAT and save the returned `pat` directly into a secret manager. Avoid running this separately on a dashboard-managed brain because the dashboard also needs the new value. For an unsupported managed host, contact the host operator for an upgrade. Clearing or deleting the brain is never required for rotation.
 
 ## Clear or delete a brain
 
@@ -104,8 +174,8 @@ A **409** means another lifecycle operation is running. A **503** with `BRAIN_CL
 
 ## Security guidance
 
-- Keep the system token in trusted operator services; give applications brain-scoped PATs.
-- Never put PATs in URLs, examples committed to source, browser logs, or analytics.
+- Keep the system token in trusted operator services. Give each application a separate scoped key where supported.
+- Keep credentials out of URLs, examples committed to source, browser logs and analytics.
 - Validate the caller's tenant-to-brain mapping before forwarding `X-Brain-ID`.
 - Rotate a leaked PAT and clear any intermediary cache that stored it.
 

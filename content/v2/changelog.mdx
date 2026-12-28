@@ -7,6 +7,14 @@ This page records changes verified in the current source tree. It is not a promi
 
 Public regional hosts may lag this documentation. Hosts that have not rolled 2.21.0 return **404** for `/model/facts` and `/retrieve/conflicts` because those routes are not on that build. That 404 is not the 2.21.0 contract. See [Regional API hosts](/v2/reference/regional-hosts).
 
+## Unreleased
+
+Verified against current `brainapi2` and dashboard source. Public hosts may lag this documentation.
+
+- Brain export, import, and off-site backups. Dashboard: **Brain settings → Backups and export**, and **Import from a file** when creating a brain. Engine: `/system/brains/{id}/exports`, `/system/imports`, and `POST /system/backups`. See [Export, import, and backups](/v2/ingestion/backups).
+- Self-host engines require `BRAIN_PAT_ENCRYPTION_KEY`. Existing plaintext PAT registries migrate with `python -m scripts.migrate_brain_pats --apply`. See [Installation](/v2/installation).
+- Agent memory `find_memory` treats a plain `YYYY-MM-DD` `as_of` date as that full UTC day. See [Agent memory](/v2/agentic/agent-memory).
+
 ## 2.21.1
 
 Spreadsheet import/query (off by default), Explore overview-link snapshots, and hosted MCP OAuth sign-in. Verified against [brainapi2 2.21.1](https://github.com/Lumen-Labs/brainapi2). Plain-language feature pages live under [Concepts](/v2/concepts).

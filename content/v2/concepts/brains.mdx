@@ -3,7 +3,7 @@ title: Brains and isolation
 description: Why every BrainAPI request lives in one brain, and how tokens keep rooms separate
 ---
 
-A **brain** is a named, locked room for knowledge. Everything you save or ask is scoped to one brain. Two brains never share facts, passages, or tasks. You prove who you are with a personal access token (PAT), and you name the room with a brain ID. BrainAPI checks both before it reads or writes.
+A **brain** holds its own facts, passages and tasks. Each request selects one brain. BrainAPI checks the managed API key or personal access token (PAT) against that brain before it reads or writes.
 
 ## Why it exists
 
@@ -13,7 +13,7 @@ Everyday example: a clinic app gives each practice its own brain. The front desk
 
 ## When to use it
 
-**Use a brain when** you have a natural boundary: one customer, one team, one product line, or one user. Give each boundary its own brain ID and, in production, its own brain-scoped PAT.
+Give each customer, team or other isolation boundary its own Brain ID. In production, issue each integration a separate [managed key](/v2/brains-and-auth#managed-api-keys) limited to its brain and required operations where supported.
 
 **Do not** put unrelated tenants in one brain and filter later in your app. BrainAPI isolation is the brain itself. **Do not** send the system-wide token to browsers, assistants, or customer integrations. **Do not** invent a brain ID with spaces or hyphens; IDs are letters and digits only (`supportkb` is valid, `Support KB` and `support-kb` are not). The reserved name `system` is not an application brain.
 
@@ -21,14 +21,14 @@ Everyday example: a clinic app gives each practice its own brain. The front desk
 
 ```mermaid
 flowchart TD
-  App["Your app"] --> Headers["PAT + brain ID"]
+  App["Your app"] --> Headers["Key or PAT + Brain ID"]
   Headers --> Gate["BrainAPI checks both"]
   Gate -->|match| Room["That brain's data"]
   Gate -->|mismatch| Reject["401, 403, or 406"]
 ```
 
-1. Your app sends a PAT (`BrainPAT` header, or `Authorization: Bearer …`) and a brain ID (`X-Brain-ID` is the preferred place).
-2. BrainAPI decides which brain the request means: header, then query, then JSON body for `POST`, `PUT`, or `PATCH`, then a multipart field for file uploads.
+1. For direct REST, send one credential in `BrainPAT` or `Authorization: Bearer …` and a Brain ID in `X-Brain-ID`.
+2. On upgraded hosts configured for managed keys, BrainAPI checks that the key covers both the selected brain and the requested operation.
 3. If the token is a **brain PAT**, it may only touch that one stored brain. If it is the **system PAT**, it may administer brains and call `/system/*`.
 4. On success, every ingest, retrieve, task, and graph call stays inside that room.
 
@@ -42,11 +42,11 @@ flowchart TD
 
 **Why.** Operators need a master key. Applications should not have one.
 
-**When.** Keep the system PAT in your control plane. Hand each app or assistant a brain PAT. v2.21.1 has no rotate-PAT route; treat a leak as "replace the brain's credentials by operator process," not as a self-serve rotate call.
+**When.** Keep the system PAT in your control plane. Reserve brain PATs for clients that need broader access. If a credential leaks, [revoke the managed key](/v2/brains-and-auth#replace-or-revoke) or [replace the brain PAT](/v2/brains-and-auth#rotate-a-brain-access-key) as appropriate for your deployment.
 
 ### How a brain is selected
 
-**What.** BrainAPI looks at `X-Brain-ID`, then `brain_id` on the query string, then a top-level JSON `brain_id` for `POST`, `PUT`, or `PATCH`, then a multipart `brain_id`.
+**What.** Managed keys require `X-Brain-ID` for direct REST. Omit query parameters and top-level `brain_id`. With PATs, BrainAPI looks at `X-Brain-ID`, then `brain_id` on the query string, then a top-level JSON `brain_id` for `POST`, `PUT`, or `PATCH`, then a multipart `brain_id`.
 
 **Why.** Different clients (JSON, file upload, GET) need one rule.
 
