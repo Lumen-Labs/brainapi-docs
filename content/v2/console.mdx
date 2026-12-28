@@ -41,6 +41,8 @@ Use it to browse the graph, text chunks, vectors, observations, and tasks, and t
 
 ## Auth and brain scoping
 
+The Console needs a PAT. [Managed keys](/v2/brains-and-auth#managed-api-keys) cannot sign in to the Console or call its metadata endpoints.
+
 Login stores a session (API base URL + BrainPAT) in local storage:
 
 1. `GET /meta/login-info` resolves whether the token is system-wide or brain-scoped and which `brain_id` applies.
@@ -50,7 +52,7 @@ Login stores a session (API base URL + BrainPAT) in local storage:
 <TypeTable
   type={{
     "System PAT": {
-      description: "Required for GET /system/brains-list (system-PAT-only). The console requests ?include_pats=true so the switcher can include brain keys.",
+      description: "Required for GET /system/brains-list (system-PAT-only). The switcher only needs brain names. Keep the default metadata-only response.",
       type: "token scope",
     },
     "Per-brain PAT": {
