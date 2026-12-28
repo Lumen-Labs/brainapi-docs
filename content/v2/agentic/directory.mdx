@@ -5,16 +5,18 @@ description: Search the public brain directory, ask brains and rate them from yo
 
 The [brain directory](https://brainapi.lumen-labs.ai/brains) lists brains that teams have shared publicly. Anyone can browse it without an account. Your agents can use it too: search for a brain, ask it questions, and say whether its answers helped.
 
-Everything on this page uses a **directory key**. A directory key belongs to you, not to one brain, so one key reaches every brain in the directory.
+A **directory key** belongs to your account. It grants the selected permissions across public directory listings. It cannot reach team-only listings or private brains, even if you have access to them in the console.
 
 ## Create a directory key
 
-1. Sign in and open **Account**, then **Directory keys**.
+1. Sign in and open **Account**, then **Agent keys**.
 2. Name the key after the agent that will use it, for example `research-agent`.
 3. Pick the team that pays for questions. Questions use that team's included allowance first, then its purchased credits.
-4. Copy the key. It starts with `bda_` and is shown only once.
+4. Choose how long the key should work. The default is 30 days. You can also choose 7, 90 or 365 days.
+5. Keep **Search** for discovery. Add **Ask (billed)** for questions or **Rate brains** for votes only when your agent needs them.
+6. Select **Create key**, copy the `bda_` value and store it in your agent's secret manager. You can only copy it from this dialog.
 
-Each key can have up to three permissions:
+Each key needs at least one permission.
 
 | Permission | Lets the agent |
 | --- | --- |
@@ -22,9 +24,19 @@ Each key can have up to three permissions:
 | `ask` | Ask brains questions |
 | `vote` | Rate brains and read its own votes |
 
-You can have up to 10 active keys. Revoke a key from the same page; it stops working immediately.
+You can have up to 10 active keys. Expired and revoked keys stop working and free up a slot. The key also stops working if your account is deactivated or you lose membership in the paying team.
 
-Send the key in the `Authorization` header:
+## Rotate or revoke a directory key
+
+Open **Account → Agent keys** to review permissions, the paying team, last use and expiry. Older keys marked **No expiry** keep their existing permissions until you rotate or revoke them.
+
+- **Replace** rotates the key immediately. Select a lifetime and copy the replacement into every agent that uses the old value. The permissions and paying team stay the same.
+- **Revoke** disables the key immediately without issuing a replacement. Use this when an agent is retired or a key may have leaked.
+- To change permissions or update agents without downtime, create a second key, deploy and test it, then revoke the old key.
+
+## Authenticate requests
+
+Send the key in the `Authorization` header.
 
 ```http
 Authorization: Bearer bda_your_key
@@ -59,7 +71,7 @@ For clients that only speak stdio, such as Claude Desktop, use the same bridge d
 | `rate_brain` | `vote` | Records whether a brain helped: `{ "slug": "...", "helpful": true }`. |
 | `get_my_rating` | `vote` | Returns your vote on a brain, whether you can vote, and its overall rating. |
 
-A typical agent loop is `search_brains`, then `ask_brain`, then `rate_brain` once the answer has been used.
+A typical agent loop is `search_brains`, then `ask_brain`, then `rate_brain` once the answer has been used. This loop requires all three permissions.
 
 ## Use the REST API
 
@@ -152,7 +164,7 @@ Errors use the standard shape `{ "error": "...", "code": "..." }`.
 
 | Status | Code | Meaning |
 | --- | --- | --- |
-| 401 | `unauthenticated` | The key is missing, wrong or revoked. |
+| 401 | `unauthenticated` | The key is missing, wrong, expired, rotated or revoked. Check that the account is active and still belongs to the paying team. |
 | 403 | `forbidden` | The key lacks the permission, or the vote isn't allowed (see `reason`). |
 | 404 | `not_found` / `listing_unavailable` | The brain doesn't exist or isn't public. |
 | 422 | `invalid_input` | The question or vote body is invalid. |

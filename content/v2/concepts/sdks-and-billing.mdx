@@ -3,17 +3,17 @@ title: SDKs, PATs, and billing
 description: How to authenticate, which client libraries exist, and what managed BrainAPI plans cost
 ---
 
-You talk to BrainAPI with a **personal access token (PAT)** and a **brain ID**. Official **Python** and **Node.js** client libraries wrap the same REST API but are **pre-1.0**. **Billing** on managed BrainAPI is a monthly plan plus a per-character overage. Self-hosted operators run their own stack under the BrainAPI license and do not use these plan prices.
+Direct BrainAPI requests use a **managed API key** or **personal access token (PAT)** and a **Brain ID**. Official **Python** and **Node.js** client libraries wrap the same REST API but are **pre-1.0**. **Billing** on managed BrainAPI is a monthly plan plus a per-character overage. Self-hosted operators run their own stack under the BrainAPI license and do not use these plan prices.
 
 ## Why it exists
 
 Every request needs a credential and a room. Client libraries save boilerplate. Managed plans exist so teams who do not want to operate Neo4j, workers, and MCP themselves can still use a regional host.
 
-Everyday example: a startup stores a brain PAT in their server (never in the browser), sends `X-Brain-ID: acmehq`, and calls ingest and context over REST. While the Node library is still pre-1.0 they generate a client from OpenAPI or use curl. Their managed invoice is the Build plan plus characters ingested over the included amount.
+A startup stores a managed key in a server-side secret manager, sends `X-Brain-ID: acmehq`, and calls ingest and context over REST. While the Node library is still pre-1.0 they generate a client from OpenAPI or use curl. Their managed invoice is the Build plan plus characters ingested over the included amount.
 
 ## When to use it
 
-**Use a brain PAT** in applications and assistants. **Use the system PAT** only in your operator tools. **Use REST** for production until the SDKs reach 1.0. **Use managed billing** when you are on BrainAPI Cloud. **Use self-host** when you run the engine yourself.
+Use a [scoped API key](/v2/brains-and-auth#managed-api-keys) for direct REST and [MCP](/v2/agentic/MCP#managed-api-keys) on upgraded, configured hosts or for the dashboard REST gateway. A brain PAT permits broader engine operations. **Use the system PAT** only in your operator tools. **Use REST** for production until the SDKs reach 1.0. **Use managed billing** when you are on BrainAPI Cloud. **Use self-host** when you run the engine yourself.
 
 **Do not** put PATs in URLs, git, screenshots, or analytics. **Do not** call `api.brain-api.dev`; that hostname does not resolve. **Do not** treat SDK method names as the contract — the OpenAPI snapshot is. **Do not** assume hosted Search is included; it stays off in hosted production.
 
@@ -21,14 +21,14 @@ Everyday example: a startup stores a brain PAT in their server (never in the bro
 
 ```mermaid
 flowchart LR
-  You["Your server"] --> PAT["Brain PAT"]
+  You["Your server"] --> PAT["Managed key or brain PAT"]
   You --> ID["X-Brain-ID"]
   PAT --> Host["Regional API or localhost"]
   ID --> Host
   Host --> Brain["That brain only"]
 ```
 
-1. Create or receive a brain. The engine issues a brain PAT at creation time.
+1. Create or receive a brain. Choose the narrowest permissions your app needs and save the key in a secret manager.
 2. Send `BrainPAT: …` (or `Authorization: Bearer …`) and `X-Brain-ID: …` on each call. Managed REST uses [regional hosts](/v2/reference/regional-hosts); a common US host is `https://system.us-east1.brainapi.lumen-labs.ai`.
 3. Optionally wrap calls in `lumen_brain` (Python) or `@lumenlabs/lumen-brain` (Node). Both are pre-release.
 4. On managed Cloud, usage is billed monthly by plan, with character overage at a published rate.
@@ -39,9 +39,9 @@ flowchart LR
 
 **What.** System PAT: env `BRAINPAT_TOKEN`, all brains plus `/system/*` including `GET /system/brains-list`. Brain PAT: one stored brain. Either header form is accepted. Default scope is `brainapi`; add `verification` for review writes. Self-host Compose templates set `BRAINPAT_SCOPES="brainapi verification"`.
 
-**Why.** Least privilege is a brain-sized key.
+**Why.** A direct brain key restricts the data boundary. Managed keys can also limit which operations an app performs.
 
-**When.** See [Brains and isolation](/v2/concepts/brains). There is no `rotate-pat` route in this version.
+**When.** See [Brains and isolation](/v2/concepts/brains). Check [replacement support](/v2/brains-and-auth#rotate-a-brain-access-key) for your dashboard and engine version.
 
 ### Python SDK
 
