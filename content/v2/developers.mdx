@@ -54,22 +54,20 @@ Expected response:
 
 ## Get an API key
 
-Managed BrainAPI uses a personal access token (PAT). Request a managed BrainPAT from [BrainAPI support](mailto:hello@lumen-labs.ai), including the brain or environment you need. Self-hosted operators set `BRAINPAT_TOKEN` and create or select brains according to [Authentication and brains](/v2/brains-and-auth).
+For context, search, ingestion or task status, use a [managed API key](/v2/brains-and-auth#managed-api-keys) from **Team settings → API keys**. Direct REST and [product MCP](/v2/agentic/MCP#managed-api-keys) require an upgraded host with scoped keys enabled. You can also use the [dashboard gateway](/v2/brains-and-auth#optional-dashboard-gateway) for REST.
 
-Send the token either in the `BrainPAT` header or as a Bearer token. Prefer `X-Brain-ID` for brain scope. The value is the alphanumeric Brain ID from dashboard Settings, not the display name. Keep tokens server-side.
+For the quickstart below, set `BRAINAPI_URL` to the Brain URL without a trailing slash and `BRAINAPI_BRAIN_ID` to the alphanumeric Brain ID in **Connect → I'll set it up myself**. Load `BRAINAPI_KEY` from your server’s secret manager. Use `ingest`, `tasks:read` and `retrieve` for all three steps. Hosts with PAT authentication only can use a brain PAT for these requests. Self-hosted operators can [create or select brains](/v2/brains-and-auth).
+
+Send either the `BrainPAT` header or a Bearer token, alongside `X-Brain-ID`. Managed REST requests reject multiple authentication headers, query parameters and top-level `brain_id`.
 
 ## Authenticated quickstart
-
-```bash
-export API_BASE="https://system.us-east1.brainapi.lumen-labs.ai"
-```
 
 Submit text to your brain:
 
 ```bash
-curl --fail-with-body "$API_BASE/ingest/" \
-  -H "BrainPAT: $BRAINPAT_TOKEN" \
-  -H "X-Brain-ID: $BRAIN_ID" \
+curl --fail-with-body "$BRAINAPI_URL/ingest/" \
+  -H "Authorization: Bearer $BRAINAPI_KEY" \
+  -H "X-Brain-ID: $BRAINAPI_BRAIN_ID" \
   -H 'Content-Type: application/json' \
   --data '{"data":{"data_type":"text","text_data":"BrainAPI gives an agent durable memory."}}'
 ```
@@ -77,9 +75,9 @@ curl --fail-with-body "$API_BASE/ingest/" \
 Ingestion returns HTTP `202` with a `task_id`. Poll the task until it reaches a terminal state:
 
 ```bash
-curl --fail-with-body "$API_BASE/tasks/$TASK_ID" \
-  -H "BrainPAT: $BRAINPAT_TOKEN" \
-  -H "X-Brain-ID: $BRAIN_ID"
+curl --fail-with-body "$BRAINAPI_URL/tasks/$TASK_ID" \
+  -H "Authorization: Bearer $BRAINAPI_KEY" \
+  -H "X-Brain-ID: $BRAINAPI_BRAIN_ID"
 ```
 
 Then retrieve with [`POST /retrieve/context`](/v2/retrieval/context). Hosted `/retrieve/search` is gated by `SEARCH_ENABLED` and is off in production (HTTP **404**). Enable Search only on deployments that opt in with PostgreSQL.

@@ -34,15 +34,16 @@ The light and heavy Compose profiles publish only nginx on ports `80` and `443`.
 
 ## Example
 
+Use the Brain URL in **Connect** for your deployment. On hosts upgraded and configured to validate [managed keys](/v2/brains-and-auth#managed-api-keys), load a key with only `retrieve` into `BRAINAPI_KEY` from your secret manager. On PAT-only hosts, use a brain PAT.
+
 ```bash
 export API_BASE="https://system.us-east1.brainapi.lumen-labs.ai"
-export BRAINPAT_TOKEN="replace-with-your-token"
 export BRAIN_ID="replacewithid"
 
 curl --fail-with-body "$API_BASE/health"
 
 curl --fail-with-body "$API_BASE/retrieve/context" \
-  -H "BrainPAT: $BRAINPAT_TOKEN" \
+  -H "Authorization: Bearer $BRAINAPI_KEY" \
   -H "X-Brain-ID: $BRAIN_ID" \
   -H "Content-Type: application/json" \
   -d '{"text":"What is in this brain?"}'

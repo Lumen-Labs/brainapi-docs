@@ -13,7 +13,7 @@ curl --fail-with-body http://localhost:8000/<path> \
   -H "X-Brain-ID: $BRAIN_ID"
 ```
 
-`Authorization: Bearer <token>` is also supported. System routes require the system PAT. Most other routes require a brain selected by header, query, body, or multipart field; prefer the header. `X-Brain-ID` is the alphanumeric Brain ID from dashboard Settings, not the display name. `GET /health` is public; `GET /` requires the system PAT.
+Use one authentication header. `Authorization: Bearer <token>` is also supported. On configured hosts, [managed keys](/v2/brains-and-auth#managed-api-keys) permit a subset of REST routes and require the alphanumeric Brain ID from **Connect** in `X-Brain-ID`. Omit query parameters and top-level `brain_id` for managed keys. PATs also support brain selection by query, body or multipart field. System routes require the system PAT. `GET /health` is public and `GET /` requires the system PAT.
 
 ## Core API groups
 
