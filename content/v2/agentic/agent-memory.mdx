@@ -46,7 +46,7 @@ You can also download the instructions there as a skill file.
 
 | Tool | What it does |
 | --- | --- |
-| `find_memory` | Finds current facts with a `question`. Set `as_of` to see what was true on a date. |
+| `find_memory` | Finds current facts with a `question`. Set `as_of` to see what was true on a date. A plain date such as `YYYY-MM-DD` covers that full UTC day, through `23:59:59.999Z`. |
 | `save_memory` | Compares up to 20 `facts` with the brain, then saves the new ones. Each needs `text` and `source`. `valid_from`, `source_key` and `separate_from` are optional. |
 | `update_memory` | Replaces the fact in `fact_id` with a `correction` and a `reason`. The old version stays in history. |
 | `add_document` | Adds a whole note or page with a `title`, `text` and `source_key`. Use the same `source_key` when it changes. |

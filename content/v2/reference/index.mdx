@@ -35,9 +35,9 @@ Generated pages are the exact field/type reference. Task guides explain why and 
 
 Plugins register routes dynamically at startup and are not part of the core snapshot. Their pages document installation, compatibility, health, lifecycle, and route contracts. See [Plugins overview](/v2/plugins).
 
-## Unavailable System operations
+## System lifecycle and backups
 
-The source currently declares reset, delete, and create-backup route stubs, but each raises `NotImplementedError`. They are deliberately absent from generated usable endpoints. Do not integrate them until implementation and tests ship.
+Clear and delete a brain with the routes in the [System API reference](/v2/reference/api/system). Export, import, and off-site backup routes are documented in [Export, import, and backups](/v2/ingestion/backups). The hidden `create-backup` alias stays out of the generated schema. Use `POST /system/brains/{brain_id}/exports` instead.
 
 ## Contract synchronization
 

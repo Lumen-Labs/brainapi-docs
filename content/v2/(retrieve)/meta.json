@@ -9,6 +9,7 @@
     "[Conflicts](/v2/retrieval/conflicts)",
     "search",
     "[Recommendations](/v2/retrieval/recommendations)",
+    "[Export a brain](/v2/retrieval/export-backups)",
     "graph"
   ]
 }

@@ -146,7 +146,7 @@ Resolved scopes are cached for 30 seconds. See [Fact verification](/v2/retrieval
 
 ## Rotate a brain access key
 
-A brain PAT covers the brain’s engine operations. Only Owners and Admins can reveal it from Connect. On a dashboard and host that support replacement, open **Brain settings → API keys → Replace access key**, confirm the brain name and copy the new value from **Connect → I'll set it up myself → Advanced**. Update each client that used this PAT, including MCP configurations. Replacement invalidates the old PAT immediately and leaves managed API keys in place.
+A brain PAT covers the brain’s engine operations. Only Owners and Admins can reveal it from Connect. On a dashboard and host that support replacement, open **Brain settings → API keys → Replace access key**, confirm the brain name and copy the new value from **Connect → I'll set it up myself**. Update each client that used this PAT, including MCP configurations. Replacement invalidates the old PAT immediately and leaves managed API keys in place.
 
 For a standalone engine, check the deployed build for `POST /system/brains/{brain_id}/rotate-pat`. The v2.21.0 reference snapshot does not include that route. On builds that expose it, a system operator can send the system PAT and save the returned `pat` directly into a secret manager. Avoid running this separately on a dashboard-managed brain because the dashboard also needs the new value. For an unsupported managed host, contact the host operator for an upgrade. Clearing or deleting the brain is never required for rotation.
 

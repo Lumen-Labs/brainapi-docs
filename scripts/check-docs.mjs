@@ -5,8 +5,6 @@ const root = process.cwd();
 const contentRoot = path.join(root, "content", "v2");
 const hidden = [
   "/v2/benchmarks",
-  "/v2/ingestion/backups",
-  "/v2/retrieval/export-backups",
   "/v2/agentic/streaming-client",
 ];
 const redirects = new Set([

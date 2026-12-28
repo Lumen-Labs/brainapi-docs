@@ -68,7 +68,7 @@ See [Fact verification](/v2/retrieval/verification).
 
 ## When not to use Model
 
-- Do not call the unimplemented System reset, delete, or backup routes; they currently raise `NotImplementedError`.
+- Use [Authentication and brains](/v2/brains-and-auth) to clear or delete a brain, and [Export, import, and backups](/v2/ingestion/backups) to copy one.
 - Do not use Model as an unaudited tenant-administration interface.
 - Do not create an event as a flat relationship when its timestamp or context must be queryable; use structured event ingestion.
 
