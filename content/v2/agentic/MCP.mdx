@@ -1,12 +1,32 @@
 ---
 title: BrainAPI Product MCP
-description: How to use MCP with BrainAPI
+description: Connect a client to the product MCP server to query and update the knowledge graph on your BrainAPI instance.
 ---
 
-BrainAPI supports the MCP protocol. You can use MCP with BrainAPI or with your remote deployed BrainAPI instance.
-There are several ways to connect, you can use your client of choice to connect to the MCP server.
+Product MCP gives your agent tools to work with your own BrainAPI instance. Choose this server when your agent needs direct access to a private knowledge graph. See [MCP and OAuth](/v2/concepts/mcp) for authentication options. On upgraded hosts, start with a [managed API key](#managed-api-keys).
 
-Looking for documentation tools instead? Use the separate [Docs MCP](/v2/agentic/docs-mcp) at `https://brain-api.dev/mcp` (search + markdown fetch). The rest of this page covers the **product** MCP on your API host.
+Looking for documentation tools instead? Use the separate [Docs MCP](/v2/agentic/docs-mcp) at `https://brainapi.lumen-labs.ai/docs/mcp` (search + markdown fetch). The rest of this page covers the **product** MCP on your API host.
+
+Want your agent to find and ask brains other teams have shared? Use [Hub MCP](/v2/hub-mcp). Search and previews are public. Questions require Hub OAuth.
+
+## Managed API keys
+
+Ask your operator to confirm that the host has been upgraded and configured for scoped keys. In **Brain settings → API keys**, [create a managed key](/v2/brains-and-auth#managed-api-keys) for this app. For questions, select only **Read context and search**. Save the `bapi_` value in your secret manager. **Connect → Connect with MCP** provides client templates without the key.
+
+1. Select **Streamable HTTP** in the client. Append `/mcp` to the Brain URL from **Connect**. For example, use `https://your-brain-host.example/mcp`.
+2. Set `Authorization: Bearer <your-managed-key>` in the client's private server settings. Use a secret reference if your client supports it. Omit query parameters, `X-Brain-ID` and any other authentication header.
+3. Call `list_brains` to see the ready brains on this host that the key can access. For a project or team spanning hosts, connect to each relevant Brain URL separately.
+4. Pass an alphanumeric `brain_id` from that list to each other tool. For example, call `retrieve_context` with `{"brain_id":"supportkb","text":"What is our refund policy?"}`.
+
+| Permission | MCP tools | Additional arguments |
+| --- | --- | --- |
+| Any managed key | `list_brains` | None. |
+| `retrieve` | `retrieve_context`, `search_semantically` | Use `text` for context and `query` for semantic search. |
+| `retrieve` | `traverse_graph` | Start with `start_uuid` or `start_name`. |
+| `ingest` | `ingest_text`, `ingest_json` | Pass `text` or a JSON object in `data`. |
+| `tasks:read` | `get_task_status` | Pass the `task_id` returned by ingestion. |
+
+These are the only tools available with a managed key. Raw database queries and plugins are unavailable. Direct REST, MCP and the dashboard gateway share last-use tracking, revocation and the key's 120 requests per minute. See [replacement and revocation](/v2/brains-and-auth#replace-or-revoke) before changing an active integration.
 
 ## Connect Claude Desktop
 
@@ -30,9 +50,9 @@ If `npx` is available on Claude Desktop's process path, add the Node.js adapter:
         "@pyroprompts/mcp-stdio-to-streamable-http-adapter"
       ],
       "env": {
-        "URI": "https://api.example.com/mcp",
+        "URI": "https://your-brain-host.example/mcp",
         "MCP_NAME": "brainapi",
-        "BEARER_TOKEN": "brainpat_replace_me"
+        "BEARER_TOKEN": "YOUR_BRAINAPI_KEY"
       }
     }
   }
@@ -48,17 +68,36 @@ Alternatively, download the bridge from the [BrainAPI MCP bridge release](https:
       "command": "/absolute/path/to/brainapi-mcp-http-adapter",
       "args": [],
       "env": {
-        "URI": "https://api.example.com/mcp",
+        "URI": "https://your-brain-host.example/mcp",
         "MCP_NAME": "brainapi",
-        "BEARER_TOKEN": "brainpat_replace_me"
+        "BEARER_TOKEN": "YOUR_BRAINAPI_KEY"
       }
     }
   }
 }
 ```
 
-Replace the example URL and PAT locally. Never commit the resulting configuration or share a screenshot containing its token or local file path.
+Replace the example URL and key locally. Keep the configuration private, out of source control and away from screenshots.
 
 ### 3. Restart and verify
 
-Save the file and restart Claude Desktop. The configured `brainapi` server should appear in the MCP tools list. If it does not, verify that the bridge command runs in a terminal, the URL ends in `/mcp`, and the PAT can access the intended BrainAPI instance.
+Save the file and restart Claude Desktop. The configured `brainapi` server should appear in the MCP tools list. If it does not, verify that the bridge command runs in a terminal, the URL ends in `/mcp`, and the key can access the intended BrainAPI instance.
+
+## Graph, changelog, and versions
+
+The following tools and extended options describe the broader **PAT** interface. With a managed key, use only the tools and arguments listed [above](#managed-api-keys).
+
+- `traverse_graph` walks the live graph from a start node. The response keeps every hop and also lists superseded relationships in `invalidated` when a relationship property includes `invalid_at` or `deprecated`.
+- `list_changelogs` lists graph changelog entries, newest first. Filter with `query_text`, a changelog type, and optional `since`/`until`. `get_changelog` reads one entry by id.
+- `search_semantically` accepts `as_of` and `include_validity_unknown`. `search_memory` and `traverse_graph` do not.
+- `list_source_versions` returns the current copy and previous copies of a source. Pass `source_key`, or a query when the key is unknown. The query is used only to find the source. If embedding fails, the tool returns an error and no versions.
+
+## Verification and conflicts
+
+These tools require a PAT on the product MCP.
+
+- `list_facts_by_verification` and `get_fact_verification` read expert verification state. Default listing hides rejected facts unless `include_rejected` is true or `state` is `rejected`.
+- `verify_fact`, `reject_fact`, and `reset_fact_verification` require the `verification` token scope. Actor identity comes from the authenticated token; `verified_by` is ignored.
+- `list_conflicts`, `get_conflict`, `resolve_conflict`, `dismiss_conflict`, and `conflict_report` manage cross-source conflicts. `method=verified_side` also requires the `verification` scope. Start a scan with REST `POST /retrieve/conflicts/scan`; there is no MCP scan tool.
+
+See [Fact verification](/v2/retrieval/verification) and [Conflicts](/v2/retrieval/conflicts). Raw Cypher through MCP stays read-only unless `GRAPH_RAW_WRITE_ENABLED=true`.

@@ -1,0 +1,30 @@
+---
+title: Fix a shared brain connection
+description: Solve missing tools, failed sign-in and refused questions when connecting an agent to shared brains.
+---
+
+## The tools don't appear
+
+1. Check that the URL is exactly `https://brainapi.lumen-labs.ai/api/hub/mcp`, or the one in your prompt.
+2. Check that the type is Streamable HTTP. The older SSE type isn't supported.
+3. Remove any `Authorization` header or key you added. Private memory keys and brain access tokens don't work here.
+4. Restart the app or start a new session. Many apps load tools only at the start.
+
+To check the server itself, [call a tool over HTTP](/v2/connect/without-mcp#call-the-mcp-tools-over-http). If that works, the problem is in the app's settings.
+
+## Something was refused
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| `unauthenticated` or HTTP 401 | Asking needs sign-in, or the sign-in has ended. | Have the user [sign in](/v2/connect/sign-in), then retry the same request. |
+| `invalid_request` or `invalid_client` on the sign-in page | BrainAPI hasn't approved this app. | Don't retry. Offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in). |
+| The app says client registration isn't supported | The app needs a registration method BrainAPI doesn't offer. | Enter a [client ID](/v2/connect/sign-in#if-your-app-asks-for-a-client-id) if one is listed. Otherwise offer the other ways to ask. |
+| "Join a team to connect" | The user's account has no active team. | They need to accept their team invitation or use another account. |
+| `preview_only` | This brain doesn't take questions. | Use the preview or look for another brain. |
+| `listing_unavailable` | The brain was unpublished, or the slug is wrong. | Check the slug, then search for another brain. |
+| `probe_unavailable` or `probe_limit` | No free trial questions are available. | Stop. Use `prepaid` only if the user approves using the team's allowance. |
+| `agent_cap_reached`, `monthly_cap_reached` or `payment_required` | A limit was reached. | Stop. A team owner can review limits and credits. |
+
+## The server is listed twice
+
+Keep one entry for `https://brainapi.lumen-labs.ai/api/hub/mcp` and ask the user before removing the other. An entry for `/api/agent/mcp` isn't a duplicate. It's the user's private memory.

@@ -1,7 +1,123 @@
 ---
-title: Backups
-description: How to backup the memory store
+title: Export, import, and backups
+description: Download a brain as one .brain file, import it as a new brain, and copy brains off-site
 icon: Backup
 ---
 
-BrainAPI V2 documentation.
+A brain export is a single `.brain` file. Use it to keep a copy, move a brain to another server, or recover after a failed import. Access keys are not in the file. An import always creates a new brain and issues a new credential.
+
+The dashboard is the shortest path for hosted and self-hosted product UIs. Operators with the system PAT can call the engine routes directly.
+
+## Export from the dashboard
+
+Owners and Admins can export a brain. Open **Brain settings → Backups and export**, then choose **Export brain**.
+
+The brain's own server writes the file and keeps it for **24 hours**. After that the file is deleted. Download it before it expires, or export again.
+
+Limits per brain:
+
+- **1** export at a time. Starting another export while one is preparing returns the current job.
+- **5** exports per day.
+
+Anyone with the downloaded file can read the whole brain. Store it somewhere safe. Access keys, crawl schedules, and website sync state are not included.
+
+## Import from the dashboard
+
+People who can create brains can choose **Import from a file** when creating a brain. The import always creates a new brain. It never writes into an existing one.
+
+The browser sends the file in resumable **8 MB** parts. After a lost connection or a reload, the upload continues from the bytes the server already has.
+
+Limits per team:
+
+- **1** import at a time.
+- **20** imports per day.
+
+On shared servers, the file can be up to **200 MB**. Private servers use the engine upload limit.
+
+If the archive was made with another embedding model, you can rebuild the embeddings. On shared servers that uses the host embedding provider.
+
+## Engine endpoints
+
+These routes require the system PAT. Export, import, and off-site backup jobs run on the worker. Follow a task with its `id` until `status` is `completed` or `failed`.
+
+### Export one brain
+
+```bash
+curl --fail-with-body -X POST "$ENGINE/system/brains/$BRAIN_ID/exports" \
+  -H "BrainPAT: $BRAINPAT_TOKEN"
+```
+
+Poll `GET /system/exports/{id}`. When the task completes, `download_path` points to `GET /system/exports/{id}/download`. The download is the `.brain` archive. The engine keeps a finished export for 24 hours.
+
+On the heavy profile (MongoDB, Neo4j, and Milvus), writes to that brain pause while the export runs.
+
+### Import a brain
+
+Send a large archive in parts:
+
+1. `POST /system/imports/uploads?size=` with the whole file size in bytes. The response has an upload `id` and `received`.
+2. `PUT /system/imports/uploads/{id}?offset=` with the next raw bytes. `offset` must equal `received`. After a failure, continue from `received`.
+3. `POST /system/imports?brain_id=&upload_id=` to start the import. `brain_id` is the name of the new brain and must not already exist.
+
+A small archive can also be sent as the raw body of `POST /system/imports?brain_id=`.
+
+Follow the job with `GET /system/imports/{id}`. The brain appears after the task completes and the imported records match the archive.
+
+An upload that sits idle for an hour is deleted.
+
+### Options
+
+| Query | When to use it |
+| --- | --- |
+| `reembed=true` | The archive uses another embedding model. The engine embeds every text again. Your embedding provider charges for this. |
+| `skip_spreadsheets=true` | The destination is the heavy profile (MongoDB, Neo4j, and Milvus). That profile cannot store spreadsheets. Without this flag, an archive that contains spreadsheets is refused. |
+
+The light profile (PostgreSQL) can keep spreadsheets.
+
+## Import safety limits
+
+The engine checks an archive before it creates the brain:
+
+| Guard | Default |
+| --- | --- |
+| Upload size | 10 GB (`BACKUP_MAX_UPLOAD_BYTES`) |
+| Unpacked size | 20 GB (`BACKUP_MAX_IMPORT_BYTES`) |
+| Linux memory cap while checking the archive | 768 MB (`BACKUP_IMPORT_MEMORY_BYTES`) |
+| Free-disk guard | Keep the larger of 10% of the disk or 5 GB free, with a 200 MB floor |
+
+If a check fails, the import stops and the new brain is not left behind. Free disk space in `BACKUPS_DIR`, or raise the matching limit on a server you operate, then retry.
+
+The API and the worker must share `BACKUPS_DIR`. If the worker cannot see that folder, the task fails with `BACKUP_STORAGE_NOT_SHARED`.
+
+## Off-site backups
+
+`POST /system/backups` copies brains to storage outside the engine. Only data that changed since the last snapshot is sent.
+
+The caller supplies:
+
+- `links_url`: an HTTPS address that answers with upload links for objects the destination does not have yet.
+- `token`: a bearer token the engine sends to `links_url`.
+- `brains`: optional list of brain IDs. Leave it out to back up every brain on the server.
+
+```bash
+curl --fail-with-body -X POST "$ENGINE/system/backups" \
+  -H "BrainPAT: $BRAINPAT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"links_url":"https://backups.example.com/links","token":"replace-with-a-run-token"}'
+```
+
+The engine stores no object-storage keys. It asks `links_url` for up to 16 object paths at a time, then `PUT`s each missing object. Objects are named by SHA-256. A `200` means the object was stored. A `412` means it was already present.
+
+Follow the job with `GET /system/backups/{id}`. When it completes, `result.snapshot` identifies the backup set.
+
+One off-site backup can run on a server at a time. Starting the same `links_url` again returns the running task.
+
+## Whole-stack Compose backups
+
+`deploy/brainapi-backup` still captures the databases, volumes, and env for a Compose stack. Use that for disaster recovery of the whole host. Use a `.brain` export when you need one portable brain. See [Backup and restore](/v2/installation#backup-and-restore).
+
+## Continue
+
+- [Export a brain](/v2/retrieval/export-backups)
+- [Authentication and brains](/v2/brains-and-auth)
+- [Installation](/v2/installation)
