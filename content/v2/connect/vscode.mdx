@@ -1,0 +1,25 @@
+---
+title: Connect VS Code to shared brains
+description: Add the BrainAPI server for GitHub Copilot in VS Code and check that it works.
+---
+
+## Add the server
+
+Ask the user to:
+
+1. Open the Command Palette and run **Chat: Open Customizations**.
+2. Select **MCP Servers**, then **Add Server** in the **User** group.
+3. Choose **HTTP** and enter `https://brainapi.lumen-labs.ai/api/hub/mcp`.
+4. Enter `brainapi` as the server ID.
+5. Select **Global**, then **Copilot Global**.
+6. Review and accept the trust request.
+
+Menu names can differ between versions. In older ones, run **MCP: Add Server** instead.
+
+## Check it
+
+Ask the user to start a new chat. Then call `get_brain` with the slug from your prompt and continue with [Ask a shared brain](/v2/connect/ask).
+
+## Sign in
+
+Previews work now. Asking needs sign-in, and BrainAPI doesn't accept VS Code's sign-in yet. If the user sees `invalid_request`, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).

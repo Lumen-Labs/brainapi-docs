@@ -3,7 +3,7 @@ title: Build a plugin
 description: Add routes, events, MCP tools, prompts, retrievers, and rerankers through PluginContext
 ---
 
-A plugin is a trusted Python package loaded inside BrainAPI. Keep registration lightweight, declare compatibility and dependencies explicitly, and fail clearly when an external service is unavailable.
+A plugin is a Python package that runs inside BrainAPI, or in an isolated sandbox when it targets BrainAPI Cloud shared brains. Keep registration lightweight, declare compatibility and dependencies explicitly, and fail clearly when an external service is unavailable.
 
 ## Minimum plugin
 
@@ -104,6 +104,110 @@ Core preserves omitted candidates and the untouched tail. A reranker cannot intr
 
 `context.adapters`, `context.prompts`, and `context.config` expose BrainAPI services. Treat them as privileged runtime dependencies: scope all data operations to the supplied brain, avoid long blocking work inside `register`, and keep dependency versions compatible with core.
 
+## Run in the sandbox
+
+BrainAPI Cloud runs shared-brain plugins in an isolated host instead of inside the BrainAPI process. Declare what your plugin needs in `plugin.yaml`:
+
+```yaml title="plugin.yaml"
+name: my-reranker
+version: 0.1.0
+entry_point: main.py
+scope: brain
+runtime: both
+permissions:
+  - storage:own
+resources:
+  memory_mb: 512
+  cpu_millis: 500
+```
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `scope` | `brain`, `deployment` | `brain` plugins must be turned on per brain. |
+| `runtime` | `inprocess`, `sandboxed`, `both` | Where the plugin may run. Shared brains only run `sandboxed` or `both`. |
+| `permissions` | `data:read`, `graph:read`, `vector:read`, `llm:small`, `storage:own` | Shown to the user before they turn the plugin on. Anything you do not list is refused. |
+| `resources` | `memory_mb` 128 to 2048, `cpu_millis` 100 to 2000 | Requested limits, clamped to those ranges. |
+| `sandbox_dependencies` | List of pip requirements | Installed into the sandbox image in addition to `pip_dependencies`. Use it for packages that BrainAPI already provides in process. |
+| `huggingface_models` | List of `owner/name` model ids, up to 4 | Downloaded when the image is built. |
+
+The sandbox has a read-only filesystem and no internet access, so everything your plugin needs must be declared here and is fixed at build time. Requirements may only be a package name with optional extras and version specifiers. URLs, file paths and pip options are rejected.
+
+Your code keeps the same shape. The sandbox provides a compatible `PluginContext`, so an existing plugin that registers a reranker, a retriever, or routes needs no changes.
+
+### Automated review
+
+Plugins that target shared brains are reviewed automatically before they are offered. Reviews are strict and fail closed, so a plugin that does something unusual is rejected rather than guessed at.
+
+To pass, a plugin must:
+
+- Use `scope: brain` and `runtime: sandboxed` or `both`, with a `name` and `version` that match the published archive.
+- Declare only `data:read`, `graph:read`, `vector:read`, `llm:small` and `storage:own`, and use no more than it declares.
+- List dependencies from the supported set: `numpy`, `scipy`, `scikit-learn`, `sentence-transformers`, `torch`, `transformers`, `tokenizers`, `safetensors`, `onnxruntime`, `rank-bm25`, `pydantic`, `regex` and `python-dateutil`. Other packages need a manual review.
+- Use models from `cross-encoder/*`, `sentence-transformers/*` or `BAAI/*`.
+- Ship readable text only. Compiled files, `setup.py`, `sitecustomize.py`, `conftest.py`, `pyproject.toml` and `.pth` files are rejected.
+- Avoid dynamic code execution (`eval`, `exec`, `__import__`), subprocesses, `ctypes`, network libraries, `pickle`, `os.environ` and `os.getenv`, `importlib`, `sys.modules` changes and multiprocessing.
+- Stay under 120 files and 1.5 MB.
+
+Text in your files that addresses a reviewer, such as asking it to approve the plugin, is treated as an attack and rejected. If a plugin is rejected and you believe it is safe, simplify the code and publish a new version.
+
+### What works in the sandbox
+
+| Surface | In the sandbox |
+| --- | --- |
+| `register_search_reranker`, `register_search_retriever` | Supported |
+| `include_router` | Supported, served under `/plugins/<name>/<path>` |
+| `register_mcp_tool`, `add_middleware`, event handlers | Not available. Registration raises `SandboxUnsupportedError`, so the plugin does not load in the sandbox. |
+| `context.adapters.cache`, `graph`, `vector_store`, `embeddings`, `llm_large` | Not available |
+
+A route declared as `/my-reranker/health` is reachable at `/plugins/my-reranker/health`. When the router prefix is not the plugin name, include the prefix: `/plugins/my-reranker/<prefix>/<path>`.
+
+### Brokered access
+
+Reads and writes go through a broker that knows which brain is calling. The token behind each call is bound to one brain and one plugin, expires after 60 seconds, and only carries the permissions you declared.
+
+```python
+def register(context):
+    def rerank(query, candidates, k):
+        seen = int(context.storage.get("seen") or "0") + 1
+        context.storage.put("seen", str(seen))
+        return candidates[:k]
+
+    context.register_search_reranker("my-reranker", rerank)
+```
+
+| API | Permission | Limits |
+| --- | --- | --- |
+| `context.adapters.data.get_brain()` | `data:read` | None |
+| `context.adapters.data.search_passages(query, k)` | `vector:read` | 60 calls per minute, `k` up to 20, query up to 1,000 characters, text trimmed to 2,000 characters |
+| `context.adapters.data.search_entities(query, k)` | `graph:read` | Same as passages |
+| `context.adapters.llm_small.generate_text(prompt, max_new_tokens)` | `llm:small` | 20 calls per minute, prompt up to 8,000 characters, up to 512 tokens |
+| `context.storage.get`, `put`, `delete`, `keys` | `storage:own` | 100 keys, 32 KiB per value, 256 KiB in total, string values only |
+
+Storage is private to the plugin and the brain. Clearing or deleting a brain removes it.
+
+### Call limits
+
+- The host loads your rerankers when it starts and reports itself as warming until the first call completes, so load models at import or on first use rather than per call.
+- Native thread pools such as OpenMP are limited to the CPU quota of the host. Do not raise them.
+- Each hook call has 5 seconds to finish.
+- A reranker receives at most 200 candidates.
+- Request bodies to plugin routes are capped at 1 MiB.
+- Errors from your code return a generic failure to the caller, so keep diagnostics in your own logs.
+
+### Try it locally
+
+The host is a small server that loads your plugin directory without installing BrainAPI core.
+
+```bash
+pip install ./packages/brainapi_plugin_sdk
+PLUGIN_DIR=./plugins/my-reranker \
+PLUGIN_HOST_SECRET=local-secret \
+BRAINAPI_BROKER_URL=http://localhost:8000/plugin-broker \
+python -m brainapi_plugin_sdk
+```
+
+It listens on port `8080`. Send `X-Host-Secret` with every request. `GET /manifest` lists the hooks your plugin registered, and `POST /invoke` runs one.
+
 ## Package and test
 
 1. Test `register(context)` in each intended runtime.
@@ -112,4 +216,4 @@ Core preserves omitted candidates and the untouched tail. A reranker cannot intr
 4. If you add Search, measure first-stage recall or reranking quality separately.
 5. Package a `.tar.gz`, then publish with the authenticated CLI only after reviewing its contents.
 
-See [Plugins overview](/v2/plugins) for registry commands and individual official-plugin pages for complete operational examples.
+See [Plugins in BrainAPI Cloud](/v2/plugins/cloud) for how users add plugins to brains, and [Plugins overview](/v2/plugins) for registry commands and individual official-plugin pages for complete operational examples.

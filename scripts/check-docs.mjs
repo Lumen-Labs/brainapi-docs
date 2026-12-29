@@ -5,8 +5,6 @@ const root = process.cwd();
 const contentRoot = path.join(root, "content", "v2");
 const hidden = [
   "/v2/benchmarks",
-  "/v2/ingestion/backups",
-  "/v2/retrieval/export-backups",
   "/v2/agentic/streaming-client",
 ];
 const redirects = new Set([
@@ -123,17 +121,17 @@ const schema = JSON.parse(await readFile(path.join(root, "schemas", "brainapi-v2
 if (!String(schema.openapi).startsWith("3.1.")) errors.push(`OpenAPI version must be 3.1.x, received ${schema.openapi}`);
 
 const expectedServers = [
-  "https://brain-api.dev/api",
-  "https://api.brain-api.dev",
+  "https://system.us-east1.brainapi.lumen-labs.ai",
+  "https://system.europe-central2.brainapi.lumen-labs.ai",
   "http://localhost:8000",
 ];
 if (JSON.stringify(schema.servers?.map((server) => server.url)) !== JSON.stringify(expectedServers)) {
-  errors.push("OpenAPI servers must list the root gateway, direct API host, and localhost in canonical order");
+  errors.push("OpenAPI servers must list live regional hosts and localhost in canonical order");
 }
 
 const operationIds = new Set();
 const operationMethods = new Set(["get", "put", "post", "delete", "patch", "head", "options", "trace"]);
-const publicPaths = new Set(["/health", "/demo/search"]);
+const publicPaths = new Set(["/health"]);
 
 function isEmptySchema(value) {
   return value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0;
@@ -191,11 +189,24 @@ for (const requiredPath of publicPaths) {
   if (!schema.paths?.[requiredPath]) errors.push(`OpenAPI is missing public path ${requiredPath}`);
 }
 for (const hiddenPath of [
+  "/demo/search",
   "/system/brains/{brain_id}/reset",
   "/system/brains/{brain_id}/delete",
   "/system/brains/{brain_id}/create-backup",
 ]) {
   if (schema.paths?.[hiddenPath]) errors.push(`Unimplemented operation must not be published: ${hiddenPath}`);
+}
+
+if (schema.info?.contact?.email !== "hello@lumen-labs.ai") {
+  errors.push("OpenAPI contact email must be hello@lumen-labs.ai");
+}
+const healthSchema = schema.components?.schemas?.HealthResponse;
+if (
+  JSON.stringify(healthSchema?.required) !== JSON.stringify(["status"])
+  || healthSchema?.properties?.version
+  || healthSchema?.properties?.service
+) {
+  errors.push('HealthResponse must match the live {"status":"healthy"} body');
 }
 
 const llmsSource = await readFile(path.join(root, "src", "lib", "llms-index.ts"), "utf8");
@@ -219,6 +230,12 @@ for (const label of [
   "BrainAPI OpenAPI 3.1 specification",
   "BrainAPI authentication documentation",
   "BrainAPI CLI",
+  "Hub MCP",
+  "Public brain directory",
+  "Public registry",
+  "Directory skill",
+  "Agent memory MCP",
+  "Shared brain index",
   "Product MCP",
   "Docs MCP",
 ]) {
@@ -228,11 +245,44 @@ for (const label of [
 const mcpDiscovery = JSON.parse(
   await readFile(path.join(root, "public", ".well-known", "mcp.json"), "utf8"),
 );
-if (mcpDiscovery.url !== "https://brain-api.dev/mcp" || mcpDiscovery.transport !== "streamable-http") {
-  errors.push("Docs MCP discovery must identify the root Streamable HTTP alias");
+if (mcpDiscovery.url !== "https://brainapi.lumen-labs.ai/docs/mcp" || mcpDiscovery.transport !== "streamable-http") {
+  errors.push("Docs MCP discovery must identify the Streamable HTTP docs MCP");
 }
 if (mcpDiscovery.authentication?.required !== false || mcpDiscovery.capabilities?.tools !== true) {
   errors.push("Docs MCP discovery must declare unauthenticated tool capability");
+}
+const hubMcpUrl = "https://brainapi.lumen-labs.ai/api/hub/mcp";
+for (const [name, url] of [["brainapi-docs", mcpDiscovery.url], ["brainapi-hub", hubMcpUrl]]) {
+  const server = mcpDiscovery.servers?.find((entry) => entry.name === name);
+  if (server?.url !== url || server?.transport !== "streamable-http") {
+    errors.push(`MCP discovery must list ${name} at ${url} over Streamable HTTP`);
+  }
+}
+if (!sources.get("/v2/shared-brains")?.includes(hubMcpUrl)) {
+  errors.push("The shared-brain guide must point to the public Hub MCP server");
+}
+
+const staleSnippets = [
+  { name: "retired directory API", pattern: "/api/directory/" },
+  { name: "retired directory tool", pattern: "ask_brain" },
+  { name: "broken marketing index", pattern: "https://brain-api.dev/llms.txt" },
+  { name: "retired demo search URL", pattern: "brain-api.dev/api/demo/search" },
+  { name: "retired sandbox CTA", pattern: "Try the anonymous sandbox" },
+  { name: "retired contact address", pattern: "info@lumen-labs.ai" },
+];
+const staleScanRoots = [
+  path.join(root, "content"),
+  path.join(root, "src"),
+  path.join(root, "schemas"),
+];
+for (const directory of staleScanRoots) {
+  for (const file of await walk(directory)) {
+    if (!/\.(mdx?|ts|tsx|js|mjs|json)$/.test(file)) continue;
+    const body = await readFile(file, "utf8");
+    for (const { name, pattern } of staleSnippets) {
+      if (body.includes(pattern)) errors.push(`${path.relative(root, file)}: ${name}`);
+    }
+  }
 }
 
 const deployWorkflow = await readFile(

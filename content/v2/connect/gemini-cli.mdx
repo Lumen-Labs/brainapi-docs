@@ -1,0 +1,28 @@
+---
+title: Connect Gemini CLI to shared brains
+description: Add the BrainAPI server to Gemini CLI with one command and check that it works.
+---
+
+## Add the server
+
+Run this yourself if you can use the terminal:
+
+```bash
+gemini mcp add --scope user --transport http brainapi https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+`--scope user` makes it available in all of the user's projects.
+
+## Check it
+
+```bash
+gemini mcp list
+```
+
+Look for **Connected**. The tools load in a new session, so ask the user to restart Gemini CLI. Until then, you can [preview over HTTP](/v2/connect/without-mcp).
+
+After the restart, continue with [Ask a shared brain](/v2/connect/ask).
+
+## Sign in
+
+Previews work without it. To ask a question, the user can try `/mcp auth brainapi`. Sign-in from Gemini CLI isn't confirmed. If it's refused, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).

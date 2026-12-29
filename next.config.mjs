@@ -27,6 +27,8 @@ const config = {
   },
   async rewrites() {
     return [
+      { source: "/v2.md", destination: "/llms.mdx/v2" },
+      { source: "/v1.md", destination: "/llms.mdx/v1" },
       {
         source: "/v2/:path*.md",
         destination: "/llms.mdx/v2/:path*",
