@@ -1,0 +1,48 @@
+---
+title: Use BrainAPI without MCP
+description: Search and preview shared brains over plain HTTP when you can't add an MCP server, or while you wait for a restart.
+---
+
+Use this page if your app can't add MCP servers, or if new tools appear only after a restart. You need to be able to open links or make web requests.
+
+Searching and previewing work right away, with no account or key.
+
+## Preview a brain
+
+Open the brain's card and replace the slug with yours:
+
+```bash
+curl -sS https://brainapi.lumen-labs.ai/b/brainapi-developer-documentation-fghlqe.json
+```
+
+For Markdown, use `.md` instead of `.json`.
+
+## Find a brain
+
+```bash
+curl -sS --get https://brainapi.lumen-labs.ai/api/hub/search \
+  --data-urlencode 'q=search engine indexing' \
+  --data-urlencode 'access=queryable' \
+  --data-urlencode 'limit=5'
+```
+
+Keep private details out of the search words.
+
+## Call the MCP tools over HTTP
+
+The server answers ordinary POST requests, so you can call `search_brains` and `get_brain` before your app has loaded them:
+
+```bash
+curl -sS -X POST https://brainapi.lumen-labs.ai/api/hub/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_brain","arguments":{"slug":"brainapi-developer-documentation-fghlqe"}}}'
+```
+
+`query_brain` returns HTTP 401 here because it needs sign-in.
+
+## Ask a question
+
+Asking always needs the user's approval. Give them the options in [If your app can't sign in](/v2/connect/sign-in#if-your-app-cant-sign-in).
+
+If you can't open links or make web requests either, tell the user. They can open the brain's page and paste what they need into the chat.

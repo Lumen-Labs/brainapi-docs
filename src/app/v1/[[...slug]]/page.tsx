@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { getMDXComponents, OpenAPIPage } from "@/mdx-components";
 import { LlmsPointer } from "@/components/agent-note";
-import { absoluteDocsUrl } from "@/lib/site";
+import { docsMetadata } from "@/lib/docs-metadata";
 
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>;
@@ -35,9 +35,9 @@ export default async function Page(props: {
         path: `content/v1/${page.path}`,
       }}
     >
-      <LlmsPointer />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
+      <LlmsPointer path={page.url} />
       <DocsBody>
         <MDXContent
           components={getMDXComponents({
@@ -66,11 +66,5 @@ export async function generateMetadata(props: {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  return {
-    title: page.data.title,
-    description: page.data.description,
-    alternates: {
-      canonical: absoluteDocsUrl(page.url),
-    },
-  };
+  return docsMetadata(page.url, page.data);
 }

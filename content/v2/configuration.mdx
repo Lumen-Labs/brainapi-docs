@@ -10,11 +10,13 @@ BrainAPI reads configuration from the project `.env`. Start from `.env.example`,
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BRAINPAT_TOKEN` | Required | System administrator PAT. |
+| `BRAIN_PAT_ENCRYPTION_KEY` | Required | Base64 of 32 random bytes used to encrypt stored brain PATs. See [Installation](/v2/installation). |
 | `BRAIN_CREATION_ALLOWED` | `false` in runtime when unset | Create a missing selected brain automatically. The example file opts into `true`. |
 | `DEFAULT_BRAIN_FALLBACK` | `false` in runtime when unset | Resolve a missing selection to `default`. The example file opts into `true`. |
 | `CONSOLE_ENABLED` | `true` | Serve the web console from the API process. |
+| `BRAINPAT_SCOPES` | `brainapi` | Space-separated scopes for the system PAT. Self-host Compose templates set `brainapi verification` so the system PAT can verify or reject facts. |
 
-Use explicit brain creation and selection in production. See [Authentication and brains](/v2/brains-and-auth).
+Use explicit brain creation and selection in production. See [Authentication and brains](/v2/brains-and-auth). Brain-scoped PATs read extra scopes from stored `pat_scopes`. Resolved scopes are cached for 30 seconds.
 
 ## Model providers
 
@@ -47,15 +49,24 @@ Configure only credentials relevant to the chosen backends: `POSTGRES_*`, `MONGO
 | Variable | Runtime default | Meaning |
 | --- | --- | --- |
 | `PIPELINE_MODE` | `accurate` | `accurate` or `lightweight`. |
-| `OCR_MODE` | `docling` | `docparser` or local `docling`; `.env.example` opts into `docparser`. |
+| `OCR_MODE` | `docling` | Local `docling` or remote `docparser`. Self-host defaults to local `docling` and does not call the hosted parser ([brainapi2#174](https://github.com/Lumen-Labs/brainapi2/pull/174) in progress). |
 | `AGENTIC_ARCHITECTURE` | `custom` | `custom` or `langchain`. |
 | `RUN_GRAPH_CONSOLIDATOR` | `false` | Enable LLM graph consolidation. |
 | `RUN_OBSERVATIONS` | `false` | Generate observation notes. |
 | `JANITOR_BATCH_SIZE` | `20` | Relationships per Janitor batch. |
 | `INGEST_JANITOR_MAX_LLM_CALLS` | `2` | Janitor LLM-call ceiling per session. |
 | `INGEST_ARCHITECT_MODE` | `batch` | `batch`, `schema`, or `tooler`. |
+| `SPREADSHEET_EXPERIMENT_BRAINS` | empty (off) | **Experimental.** Comma-separated brain IDs, or `*`. PostgreSQL only. See [Ingestion](/v2/concepts/ingestion#spreadsheets-experimental-opt-in). |
 
 The remaining `INGEST_ARCHITECT_*` controls tune unit splitting, escalation, prior context, and scratchpad size. Keep defaults until an ingestion evaluation identifies a concrete failure.
+
+Graph rollback for staged publish failure keys `rollback_done` as `{operation_id}:{kind}:{uuid}` so a later retouch cannot skip deleting the original create. See [Ingestion tasks](/v2/ingestion/tasks).
+
+## Staged ingestion
+
+Set `STAGED_INGESTION_ENABLED=1` on the API and worker to stage text and URL requests that skip enrichment. Enable `STAGED_ENRICHMENT_ENABLED=1` as well for enriched text and URLs, structured data, and files. Both flags default to off. `INGESTION_CANCELLATION_ENABLED=1` turns on task control (the `cancellation_modes` field) without requiring staging. Rollback still needs a staged run.
+
+The supplied Compose profiles share a publication lock volume between services. For a custom deployment, set `INGEST_PUBLICATION_LOCK_DIR` to a shared writable directory that supports file locking. Check the root task's `cancellation_modes` before offering cancellation. [Deployment profiles](https://github.com/Lumen-Labs/brainapi2/tree/main/deploy) · [Ingestion tasks](/v2/ingestion/tasks)
 
 ## Search and Context
 
@@ -75,9 +86,26 @@ The remaining `INGEST_ARCHITECT_*` controls tune unit splitting, escalation, pri
 
 `SEARCH_FTS_REGCONFIG` selects a PostgreSQL FTS configuration globally. `SEARCH_FTS_BRAINS` limits that selection to named brains. Read [Search theory](/v2/retrieval/search/theory) before tuning ranking constants.
 
+Hosted production leaves `SEARCH_ENABLED=false`. `/retrieve/search` then returns **404**. Use [`POST /retrieve/context`](/v2/retrieval/context) unless your deployment has Search enabled.
+
+## Verification, conflicts, and Cypher
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VERIFIED_FACT_RANK_BOOST` | `0.15` | Added to verified fact scores. `0` disables the boost. |
+| `CONFLICT_DETECT_ON_INGEST` | `false` | Incremental conflict scan after relationship persist. |
+| `CONFLICT_DETECT_LLM` | `false` | Optional leftover-pair judging. |
+| `CONFLICT_DETECT_LLM_MAX_PAIRS` | `20` | Pair budget when LLM detection is on. |
+| `CONFLICT_DETECT_MAX_RELATIONSHIPS` | `10000` | Relationships loaded per on-demand scan. `0` is unlimited. REST scan cannot override this. A blank or non-numeric value raises at import. |
+| `GRAPH_RAW_WRITE_ENABLED` | `false` | Allow raw Cypher writes. Default is a read session. PostgreSQL raw SQL stays read-only even when this is on. |
+
+See [Fact verification](/v2/retrieval/verification), [Conflicts](/v2/retrieval/conflicts), and [As-of retrieve](/v2/retrieval/as-of).
+
 ## Plugins and MCP
 
-`PLUGINS_DIR` defaults to `plugins`; `PLUGIN_REGISTRY_URL` defaults to `https://registry.brain-api.dev`. Publisher credentials are required only for registry mutation. MCP OAuth deployments use `MCP_OAUTH_ISSUER_URL` and `MCP_RESOURCE_SERVER_URL`.
+`PLUGINS_DIR` defaults to `plugins`; `PLUGIN_REGISTRY_URL` defaults to `https://registry.brain-api.dev`. Publisher credentials are required only for registry mutation.
+
+MCP OAuth (optional, 2.21.1 hosted sign-in) uses `MCP_OAUTH_ISSUER_URL` or `MCP_HOSTED_OAUTH_ISSUER_URL`, plus `MCP_RESOURCE_SERVER_URL`. `MCP_OAUTH_CHATGPT_ONLY=true` or a set hosted issuer restricts client registration to the hosted connector callback. Refresh tokens have no TTL unless `MCP_OAUTH_REFRESH_TOKEN_TTL` is set. Changing `BRAINPAT_TOKEN` or the issuer makes stored MCP PATs undecryptable. See [MCP and OAuth](/v2/concepts/mcp).
 
 ## Observability
 

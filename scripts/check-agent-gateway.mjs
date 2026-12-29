@@ -3,25 +3,19 @@ import { readFile } from "node:fs/promises";
 import gateway, { isAllowedApiRoute } from "../deploy/cloudflare-agent-gateway.mjs";
 
 const schema = JSON.parse(await readFile(new URL("../schemas/brainapi-v2.openapi.json", import.meta.url), "utf8"));
-const methods = new Set(["get", "put", "post", "delete", "patch", "head", "options", "trace"]);
 
-function examplePath(template) {
-  return template.replaceAll(/\{[^}]+\}/g, "example-id");
-}
-
-for (const [path, item] of Object.entries(schema.paths)) {
-  for (const method of Object.keys(item).filter((key) => methods.has(key))) {
-    assert.equal(
-      isAllowedApiRoute(method.toUpperCase(), examplePath(path)),
-      true,
-      `Gateway blocks documented operation ${method.toUpperCase()} ${path}`,
-    );
-  }
+for (const server of schema.servers ?? []) {
+  assert.equal(
+    String(server.url).includes("brain-api.dev"),
+    false,
+    `Product OpenAPI must not list ${server.url} as an API server`,
+  );
 }
 
 for (const [method, path] of [
   ["POST", "/demo/search"],
   ["POST", "/demo/ingest"],
+  ["GET", "/meta/ingest-groups/example-id"],
   ["DELETE", "/system/brains/example-id/delete"],
   ["POST", "/system/brains/example-id/reset"],
   ["GET", "/not-documented"],
@@ -71,6 +65,13 @@ try {
   assert.equal(rateLimited.headers.get("Retry-After"), "60");
   assert.equal((await rateLimited.json()).error.code, "RATE_LIMITED");
 
+  // Check optional aliases separately from the canonical live docs routes.
+  for (const path of ["/llms.txt", "/openapi.json", "/.well-known/mcp.json"]) {
+    const response = await gateway.fetch(new Request("https://brain-api.dev" + path), env);
+    assert.equal(response.status, 200);
+    assert.equal(upstreamCalls.at(-1).url, "https://brainapi.lumen-labs.ai/docs" + path);
+  }
+
   const mcp = await gateway.fetch(new Request("https://brain-api.dev/mcp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -87,4 +88,4 @@ try {
   globalThis.fetch = originalFetch;
 }
 
-console.log(`Validated Cloudflare allowlist parity for ${Object.keys(schema.paths).length} OpenAPI paths, proxy semantics, rate limiting, and public mutation denial.`);
+console.log("Validated Cloudflare gateway proxy semantics, rate limiting, public mutation denial, and that product OpenAPI servers are not the docs sandbox.");

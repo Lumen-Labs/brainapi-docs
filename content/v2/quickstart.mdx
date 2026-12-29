@@ -1,9 +1,11 @@
 ---
 title: Quickstart
-description: Start BrainAPI, ingest text, wait for completion, and retrieve grounded context
+description: Add one runbook to a private BrainAPI brain, check the ingestion task and retrieve the evidence behind a troubleshooting answer.
 ---
 
-This tutorial is for developers evaluating BrainAPI locally. You will start the services with the TUI, ingest one text resource into the `default` brain, wait for the asynchronous job, and retrieve evidence from it.
+What should an operator try before increasing a connection pool limit? In this example, a short runbook holds the answer. Save it once and retrieve the relevant passage in a separate request, without resending the document.
+
+Use a disposable local instance with an empty `default` brain so you can tell where the evidence came from. For a hosted integration, see the [developer portal](/v2/developers#authenticated-quickstart).
 
 ## Prerequisites
 
@@ -28,14 +30,19 @@ export BRAINPAT_TOKEN="replace-with-your-token"
 export BRAIN_ID="default"
 ```
 
-Confirm the API accepts the system token:
+Confirm the API is up. `GET /health` is public:
 
 ```bash
-curl --fail http://localhost:8000/ \
-  -H "BrainPAT: $BRAINPAT_TOKEN"
+curl --fail http://localhost:8000/health
 ```
 
-Expected output is `ok`. If this fails, run `brainapi doctor`. A `401` means the token is missing or wrong; a connection error means the API is not listening yet.
+Expected response:
+
+```json
+{"status":"healthy"}
+```
+
+`GET /` requires the system PAT and is not a ping. If health fails, run `brainapi doctor`. A connection error means the API is not listening yet.
 
 ## Ingest one document
 
@@ -63,7 +70,7 @@ Expected response:
 
 Save `task_id`. A `202` response means the work is queued, not finished.
 
-If you receive `400`, verify `X-Brain-ID`; `401` means the PAT was rejected; `406` means the selected brain was not created and automatic creation/fallback is off. See [Authentication and brains](/v2/brains-and-auth) before retrying.
+If you receive `401`, the PAT is missing or rejected. `400 BRAIN_ID_INVALID` means the Brain ID is not alphanumeric (use the dashboard ID, not the display name). `406` means no brain resolved, or the selected brain was not created and automatic creation/fallback is off. See [Authentication and brains](/v2/brains-and-auth) before retrying.
 
 ## Wait for completion
 
@@ -91,9 +98,13 @@ curl --fail-with-body -X POST http://localhost:8000/retrieve/context \
   }'
 ```
 
-Inspect `text_context`, `triples`, and `historical_context` rather than expecting one generated answer string. Your application decides how to show or pass this evidence to a model.
+### Check the evidence
 
-The expected result contains evidence related to the saved runbook sentence. If all evidence fields are empty, confirm task success and brain scope first; then inspect active embedding, data, vector, and graph services with `brainapi doctor`.
+Read `text_context` and any `triples` or `historical_context` the server returns. Look for the instruction to **reduce request concurrency before increasing the pool limit** in RB-17. Your application can show the supporting passage or pass it to an assistant.
+
+Try a second request asking “What is the recommended pool size?” RB-17 gives no number. A related passage alone cannot support a numeric answer. Have your assistant say that the runbook does not specify a size.
+
+If all evidence fields are empty, confirm task success and brain scope first. Then inspect active embedding, data, vector and graph services with `brainapi doctor`.
 
 ## What to try next
 
