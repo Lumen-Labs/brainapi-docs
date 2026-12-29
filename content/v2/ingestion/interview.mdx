@@ -1,35 +1,60 @@
 ---
 title: Interview
-description: Host a Q&A so someone can tell a brain what they know
+description: Invite someone to teach a brain through chat, a browser call, or a telephone interview
 ---
 
-Interview is a dashboard Add-data method. The brain owner describes who to learn from and what to capture. BrainAPI then hosts a shareable Q&A. Answers are saved with the same text ingest path as notes you paste yourself.
+Use **Interview** when someone can explain a decision, a process or an exception better than a document can. A guest needs an invitation and can participate without a BrainAPI account.
 
-This is not a copy of a person. A one-hour interview captures specific work, not a full decision policy.
+Chat works on the interview page. Browser calls and telephone calls depend on your team's voice settings, available time and supported destinations. Older links keep their original chat flow.
 
-## When to use it
+## Invite a guest
 
-Use Interview when the knowledge lives in someone's head: hiring rules, how an incident was handled, tools that never made it into a wiki.
+1. Open a brain and choose **Data** → **Interview**. Describe who you want to learn from and your goal.
+2. Prepare the interview and edit the topics. For example, ask an on-call engineer to walk through the last time a routine alert became an incident.
+3. Choose a **private** invitation for one participant or a **shared** invitation for several. Each guest on a shared invitation has separate progress, notes and a private resume code.
+4. Choose the starting language, expiration and optional passcode. Use a numeric passcode for telephone access. If the team permits audio recording, you can offer it to the guest.
+5. Share the link. For someone joining entirely by phone, give them the listed telephone number, the nine-digit invitation code and any passcode. Keep private invitations and passcodes within the intended group.
 
-Use [save text](/v2/ingestion/text), [files](/v2/ingestion/files), or [structured data](/v2/ingestion/structured-data) when you already have the words or records.
+You can pause or revoke an invitation. Keep the link separate from a guest's private resume code.
 
-## What happens
+## Join and speak
 
-1. In the dashboard, open a brain → **Data** → **Interview**.
-2. Say who the person is and what to learn. **Prepare interview** builds a topic list you can edit.
-3. **Create interview link** returns a URL like `https://brainapi.lumen-labs.ai/forms/…`.
-4. The interviewee opens the link (no BrainAPI account). After they agree, the interviewer asks one question at a time about a real recent incident, then confirms what it will save.
-5. Confirmed answers become a text ingest job titled `Interview · {topic}`. Follow it on **Activity**.
+The invitation explains what the team will save. After you agree, choose an available way to participate.
 
-The public page never shows the rest of the brain. The access key never appears in the link.
+- **Browser call** uses your microphone on the interview page. Allow microphone access, then speak normally. You can mute yourself or end the call. Headphones can help if you hear an echo.
+- **Phone** lets you dial the listed number, enter the invitation code, and follow the prompts. You can finish entirely by telephone. A local number may be unavailable, so check the country code and your carrier's charges before dialing.
+- **Chat** lets you type your answers. You can continue here if you run out of voice time or lose your connection.
 
-## Limits
+The interviewer asks one question at a time and may follow up on a name, tool, decision or exception. Speak in the language you prefer. You can interrupt mid-sentence to correct a detail. For example, say “Fifteen minutes, not fifty.” At the end of each topic, listen to the summary and confirm it only when it is accurate. If a detail is wrong, correct it and wait for a revised summary.
 
-- Links expire (default 14 days) and can be paused or revoked.
-- Optional passcode and “only one person may use this link”.
-- Writes use the owner's monthly allowance (`form_interview` usage source).
-- Guests are rate-limited.
+On the webpage, the checklist shows the current topic and draft notes. These can change while you speak. Confirmed notes show a separate save status while BrainAPI processes them.
+
+## Resume or follow a telephone call
+
+Keep your **12-digit private code** somewhere safe. Anyone with the invitation and this code can resume your interview. On the invitation page, choose **Resume or follow a call** and enter the code. By phone, choose the resume option after entering the invitation code. You can change channels between sessions.
+
+To watch a phone interview on the webpage, ask for a pairing code in the telephone menu. Enter that eight-digit code on the invitation page. It works once and expires in five minutes. Closing the page leaves the phone call running. Hang up before switching to chat or browser audio.
+
+## Request or arrange a callback
+
+When callbacks are available, verify an SMS-capable number and give permission to receive interview calls. You can request a call now or schedule one. Check the displayed time and time zone. Keep the callback code handy for the incoming call. Use the callback controls to change or cancel a booking or withdraw permission.
+
+The organizer can propose a time or start an immediate call to a verified guest who has opted in. Permission to receive calls and permission to record audio are separate choices.
+
+## What the team can find later
+
+**Confirmed knowledge.** On new invitations, only the notes you approve for each topic go through the brain's standard [text ingestion](/v2/ingestion/text) process. Follow the job on **Activity**. Normal text ingestion limits still apply.
+
+**Transcript.** Team members with interview data access can search the conversation separately, including original statements and their corrections. An unconfirmed remark can appear in the transcript even though it was left out of the approved notes.
+
+**Audio.** When recording is offered, the guest sees or hears who can replay it and how long it may be kept. The guest can decline and still complete the interview. Opting in applies to that call only. Team administrators can limit playback by role, choose a retention period or keep audio until deletion. Deleting audio leaves the transcript and approved notes intact.
+
+## How voice minutes work
+
+The team shares its included allowance. One minute in a browser uses one minute of that allowance. Telephone calls use the destination multiplier shown before connection. For example, 12 browser minutes plus 8 telephone minutes at 2× use 28 included minutes.
+
+When included time runs out, the team can use prepaid credits up to its spending limit. Teams without a subscription use prepaid credits from the start. Only connected interview time counts. Your own telephone carrier may charge separately, especially for international calls.
 
 ## API
 
-There is no BrainAPI interview endpoint. The dashboard calls `POST /ingest/` with a labeled Q&A transcript after teach-back. Optional `group_tracking` is `interview-{id}`.
+Interview setup and calls are dashboard features. Applications that already have approved text can use the [text ingestion API](/v2/ingestion/text).
