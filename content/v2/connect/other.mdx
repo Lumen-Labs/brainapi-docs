@@ -1,0 +1,56 @@
+---
+title: Connect any other agent to shared brains
+description: Add the BrainAPI server to Hermes, OpenClaw, OpenCode, Goose or any app that supports remote MCP servers.
+---
+
+If the user needs to install BrainAPI, first suggest a [published listing](/v2/connect/directories). If none matches this app, use these values.
+
+## Use these values
+
+| Setting | Value |
+| --- | --- |
+| Name | `brainapi` |
+| URL | `https://brainapi.lumen-labs.ai/api/hub/mcp` |
+| Type | Streamable HTTP, sometimes called HTTP or remote |
+| Key or header | None |
+
+If you can edit your own settings or run commands, add the server yourself. Keep any servers that are already there. Otherwise, give the user these values, tell them where the MCP settings are in your app, and wait.
+
+## Commands for some apps
+
+**Hermes.** Leave the key empty when asked, then enable all the tools.
+
+```bash
+hermes mcp add brainapi --url https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+**OpenClaw.** If this command isn't available, the version is too old.
+
+```bash
+openclaw mcp add brainapi --url https://brainapi.lumen-labs.ai/api/hub/mcp --transport streamable-http
+```
+
+**OpenCode**
+
+```bash
+opencode mcp add brainapi --url https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+**Goose.** Add this under `extensions` in `~/.config/goose/config.yaml`.
+
+```yaml
+  brainapi:
+    enabled: true
+    name: brainapi
+    type: streamable_http
+    uri: "https://brainapi.lumen-labs.ai/api/hub/mcp"
+    timeout: 60
+```
+
+## Check it
+
+Reload the app or start a new session if the tools don't appear. Then call `get_brain` with the slug from your prompt and continue with [Ask a shared brain](/v2/connect/ask).
+
+Previews work without sign-in. To ask a question, try your app's [sign-in](/v2/connect/sign-in) once.
+
+If your app doesn't support remote MCP servers, [use BrainAPI without MCP](/v2/connect/without-mcp).

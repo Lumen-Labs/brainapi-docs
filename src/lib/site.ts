@@ -1,5 +1,5 @@
 export const DOCS_ORIGIN =
-  process.env.NEXT_PUBLIC_DOCS_ORIGIN ?? "https://brainapi.lumen-labs.ai";
+  process.env.NEXT_PUBLIC_DOCS_ORIGIN?.replace(/\/+$/, "") || "https://brainapi.lumen-labs.ai";
 
 /** Public docs base including Next basePath */
 export const DOCS_BASE = `${DOCS_ORIGIN}/docs`;

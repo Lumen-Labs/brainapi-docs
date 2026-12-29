@@ -1,7 +1,36 @@
 ---
-title: Export Backups
-description: How to export the memory store
+title: Export a brain
+description: Download a portable copy of one brain and import it later as a new brain
 icon: Export
 ---
 
-BrainAPI V2 documentation.
+Export a brain when you need a file you can keep, move, or import elsewhere. The file is one `.brain` archive. It contains the brain in readable form. Access keys are left out, so an import issues a new credential.
+
+## Dashboard
+
+Owners and Admins open **Brain settings → Backups and export** and choose **Export brain**. The brain's server writes the file and keeps it for **24 hours**.
+
+Each brain can run **1** export at a time and **5** exports per day. If an export is already preparing, starting again returns that job.
+
+Download the file before it expires. Anyone with the file can read the whole brain.
+
+To bring a copy back, create a brain with **Import from a file**. See [Export, import, and backups](/v2/ingestion/backups) for import limits, engine routes, and off-site backups.
+
+## Engine
+
+With the system PAT:
+
+```bash
+curl --fail-with-body -X POST "$ENGINE/system/brains/$BRAIN_ID/exports" \
+  -H "BrainPAT: $BRAINPAT_TOKEN"
+```
+
+Poll `GET /system/exports/{id}` until `status` is `completed`, then download `GET /system/exports/{id}/download`.
+
+Import that file with `POST /system/imports`. Large files go through `POST /system/imports/uploads?size=`, then `PUT /system/imports/uploads/{id}?offset=`, then `POST /system/imports?upload_id=`.
+
+## Continue
+
+- [Export, import, and backups](/v2/ingestion/backups)
+- [Ingestion overview](/v2/ingestion)
+- [Choose a retrieval surface](/v2/retrieval)

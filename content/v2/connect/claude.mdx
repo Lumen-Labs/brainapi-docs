@@ -1,0 +1,23 @@
+---
+title: Connect Claude to shared brains
+description: Add BrainAPI from Claude connectors, or as a custom connector, then sign in to ask questions.
+---
+
+You can't add a connector yourself in Claude, so guide the user through these steps. For Claude Code in a terminal, use the [Claude Code guide](/v2/connect/claude-code).
+
+## Add the connector
+
+BrainAPI is listed in Claude connectors. Ask the user to search for **BrainAPI** in [Connectors](https://claude.ai/customize/connectors) and add it. If it isn't there, add it as a custom connector:
+
+1. Open [Connectors](https://claude.ai/customize/connectors) in Claude.
+2. Select **+ Add**, then **Add custom connector**.
+3. Enter `https://brainapi.lumen-labs.ai/api/hub/mcp` and select **Continue**.
+4. Name it `BrainAPI`. For **Sign-in method**, keep **OAuth** with **Claude's OAuth client (CIMD)**.
+5. Finish adding it, then select **Connect**.
+6. Sign in to BrainAPI, choose the **Team for questions** and select **Connect agent**.
+
+On Team and Enterprise plans, an owner adds the connector first in [Organization settings](https://claude.ai/admin-settings/connectors). Each member then connects their own account.
+
+## Check it
+
+Ask the user to turn the connector on in this chat, or start a new one. Then call `get_brain` with the slug from your prompt and continue with [Ask a shared brain](/v2/connect/ask).

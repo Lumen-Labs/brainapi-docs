@@ -1,0 +1,30 @@
+---
+title: Connect Claude Code to shared brains
+description: Add the BrainAPI server to Claude Code with one command and check that it works.
+---
+
+## Add the server
+
+Run this yourself if you can use the terminal:
+
+```bash
+claude mcp add --scope user --transport http brainapi https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+`--scope user` makes it available in all of the user's projects.
+
+## Check it
+
+```bash
+claude mcp get brainapi
+```
+
+Look for **Connected**. The tools load in a new session, so ask the user to restart Claude Code. Until then, you can [preview over HTTP](/v2/connect/without-mcp).
+
+After the restart, continue with [Ask a shared brain](/v2/connect/ask).
+
+## Sign in
+
+Previews work now. Asking needs sign-in, and BrainAPI doesn't accept Claude Code's sign-in yet. The browser shows `invalid_request`.
+
+To try it in case that has changed, ask the user to run `/mcp`, select **brainapi** and choose to authenticate. If it's refused, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).

@@ -15,7 +15,9 @@ function stripFrontmatter(raw: string): string {
 }
 
 function absolutizeMarkdownLinks(body: string): string {
-  return body.replace(
+  return body.replace(/href="(\/v[12](?:\/[^"]*)?)"/g, (_match, path: string) =>
+    `href="${absoluteDocsUrl(path)}"`,
+  ).replace(
     /\]\((\/(?:v1|v2)[^)#\s]*)(#[^)]*)?\)/g,
     (_m, path: string, hash: string = "") =>
       `](${absoluteDocsUrl(path)}${hash})`,
@@ -29,15 +31,8 @@ async function readPageSource(page: AnyPage): Promise<string> {
     return fs.readFile(absolutePath, "utf8");
   }
   const path = page.path;
-  const roots = ["content/v2", "content/v1"];
-  for (const root of roots) {
-    try {
-      return await fs.readFile(`${root}/${path}`, "utf8");
-    } catch {
-      /* try next */
-    }
-  }
-  throw new Error(`Cannot read source for ${page.url}`);
+  const root = page.url.startsWith("/v1") ? "content/v1" : "content/v2";
+  return fs.readFile(`${root}/${path}`, "utf8");
 }
 
 export async function getLLMText(page: AnyPage): Promise<string> {

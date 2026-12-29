@@ -100,15 +100,26 @@ export function createDocsMcpServer() {
     version: "1.0.0",
   });
 
-  server.tool(
+  const annotations = {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  };
+
+  server.registerTool(
     "search_docs",
-    "Search BrainAPI documentation. V2 is searched by default; pass tag=v1 only for legacy integrations.",
     {
-      query: z.string().describe("Search query"),
-      tag: z
-        .enum(["v1", "v2"])
-        .optional()
-        .describe("Optional version filter"),
+      title: "Search BrainAPI documentation",
+      annotations,
+      description: "Search BrainAPI documentation. V2 is searched by default; pass tag=v1 only for legacy integrations.",
+      inputSchema: {
+        query: z.string().describe("Search query"),
+        tag: z
+          .enum(["v1", "v2"])
+          .optional()
+          .describe("Optional version filter"),
+      },
     },
     async ({ query, tag }) => {
       const results = await searchDocs(query, tag);
@@ -123,14 +134,18 @@ export function createDocsMcpServer() {
     },
   );
 
-  server.tool(
+  server.registerTool(
     "list_sections",
-    "List documentation pages by version.",
     {
-      version: z
-        .enum(["v1", "v2", "all"])
-        .optional()
-        .describe("Which docs set to list (default v2)"),
+      title: "List documentation sections",
+      annotations,
+      description: "List documentation pages by version.",
+      inputSchema: {
+        version: z
+          .enum(["v1", "v2", "all"])
+          .optional()
+          .describe("Which docs set to list (default v2)"),
+      },
     },
     async ({ version }) => {
       const sections = listSections(version ?? "v2");
@@ -145,13 +160,17 @@ export function createDocsMcpServer() {
     },
   );
 
-  server.tool(
+  server.registerTool(
     "get_page",
-    "Fetch a documentation page as markdown. Pass a docs path like /v2/ingestion/tasks or a full docs URL.",
     {
-      path: z
-        .string()
-        .describe("Docs path or URL, e.g. /v2/retrieval/context"),
+      title: "Read a documentation page",
+      annotations,
+      description: "Fetch a documentation page as markdown. Pass a docs path like /v2/ingestion/tasks or a full docs URL.",
+      inputSchema: {
+        path: z
+          .string()
+          .describe("Docs path or URL, e.g. /v2/retrieval/context"),
+      },
     },
     async ({ path }) => {
       const page = resolvePage(path);
@@ -173,15 +192,19 @@ export function createDocsMcpServer() {
     },
   );
 
-  server.tool(
+  server.registerTool(
     "get_code_example",
-    "Extract the first (or language-matched) fenced code example from a docs page.",
     {
-      path: z.string().describe("Docs path or URL"),
-      language: z
-        .string()
-        .optional()
-        .describe("Preferred fence language, e.g. bash, ts, json"),
+      title: "Get a code example",
+      annotations,
+      description: "Extract the first (or language-matched) fenced code example from a docs page.",
+      inputSchema: {
+        path: z.string().describe("Docs path or URL"),
+        language: z
+          .string()
+          .optional()
+          .describe("Preferred fence language, e.g. bash, ts, json"),
+      },
     },
     async ({ path, language }) => {
       const page = resolvePage(path);

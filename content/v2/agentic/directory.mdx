@@ -1,0 +1,21 @@
+---
+title: Move from directory keys to Hub MCP
+description: Update older BrainAPI directory integrations to preview shared brains for free and use Hub OAuth for questions.
+---
+
+BrainAPI Cloud uses [Hub MCP](/v2/hub-mcp) for the public brain directory. If you have an older client configured with a directory key, remove that credential from the client before switching endpoints. A private brain access key cannot authorize public queries either.
+
+## Migrate your client
+
+1. Configure `https://brainapi.lumen-labs.ai/api/hub/mcp` as a Streamable HTTP server. Leave credentials empty for discovery.
+2. Call `search_brains` with `q` for the topic. Use `get_brain` with a returned `slug` to check its coverage, examples and access. These two tools are free to use without sign-in.
+3. For evidence from a `queryable` brain, sign in through your client and choose the paying team. Use `query_brain` with the slug, a `query`, a unique `request_id` and an authorized `mode`. Check [query modes and limits](/v2/hub-mcp#preview-for-free-then-decide-whether-to-ask) before asking.
+4. To rate a brain, grant voting permission separately. Use `rate_brain` only after using the brain.
+
+Try the [public preview example](/v2/shared-brains#preview-a-brain-for-free) before authorizing a question.
+
+## Use HTTP without an MCP client
+
+[Search the directory over HTTP](/v2/shared-brains#discover-through-http-or-a-skill) at `GET /api/hub/search` or read a public card at `GET /b/{slug}.json` on the dashboard host. Follow `nextCursor` for additional results.
+
+Direct queries over REST require a separate [listing token](/v2/shared-brains#connect-an-app-to-one-brain) for a brain whose publisher enables developer access. For private data, see [agent memory](/v2/agentic/agent-memory).

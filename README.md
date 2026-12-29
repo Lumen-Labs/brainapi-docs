@@ -91,6 +91,19 @@ For writing conventions, review expectations, and the pull-request workflow, see
 
 Run `npm run docs:check` while writing and `npm run build` before submitting a change. The build generates more than the browser-facing pages, so a successful development preview alone is not sufficient validation.
 
+### Verify public discovery
+
+After building, start the docs with `npm start -- -H 127.0.0.1 -p 3000`. Run these checks from a second shell.
+
+```bash
+node --test scripts/test-hub-directory.mjs
+BRAINAPI_DOCS_ORIGIN=http://127.0.0.1:3000/docs npm run agent:check
+```
+
+The first command checks local HTML, Markdown, canonical URLs, sitemaps and Docs MCP. For a different port, set `LOCAL_DOCS_TEST_PORT` and adjust the origin in the second command.
+
+The second command checks the local build against the live marketing site, directory, Hub MCP tool list and npm registry. It uses no credentials or billable brain queries. After deployment, run `npm run agent:check` without overrides to check all public sites. `npm run gateway:check` verifies the optional gateway with mocked responses and cannot confirm that any alias is deployed.
+
 ## Repository map
 
 | Path | Contents |

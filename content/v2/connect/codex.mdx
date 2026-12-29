@@ -1,0 +1,35 @@
+---
+title: Connect Codex to shared brains
+description: Add the BrainAPI server to Codex with one command or a config entry.
+---
+
+## Add the server
+
+Run this yourself if you can use the terminal:
+
+```bash
+codex mcp add brainapi --url https://brainapi.lumen-labs.ai/api/hub/mcp
+```
+
+Codex saves the server, then opens a sign-in page straight away. BrainAPI doesn't accept Codex's sign-in yet, so the page shows `invalid_request`. The user can close it. The server is still added, and previews work.
+
+To skip the sign-in page, add this to `~/.codex/config.toml` instead:
+
+```toml
+[mcp_servers.brainapi]
+url = "https://brainapi.lumen-labs.ai/api/hub/mcp"
+```
+
+## Check it
+
+```bash
+codex mcp list
+```
+
+`Not logged in` is expected. The tools load in a new session, so ask the user to restart Codex. Until then, you can [preview over HTTP](/v2/connect/without-mcp).
+
+After the restart, continue with [Ask a shared brain](/v2/connect/ask).
+
+## Sign in
+
+To check whether sign-in is now accepted, ask the user to run `codex mcp login brainapi`. If it's refused, offer the [other ways to ask](/v2/connect/sign-in#if-your-app-cant-sign-in).
